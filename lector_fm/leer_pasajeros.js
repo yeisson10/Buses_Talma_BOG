@@ -132,7 +132,7 @@ const tapar = t => [FM_CLAVE, FM_USUARIO, FM_ORGANIZACION, FM_OFICINA].filter(Bo
 const motivo = async () => tapar((await ver(() => document.body.innerText.split('\n').map(x => x.trim())
   .filter(x => x.length > 12 && /invalid|incorrect|expired|lock|denied|block|verif|one.?time|captcha|robot|failed|error|not authori|must be changed/i.test(x)).slice(0, 4).join(' / '))) || 'sin mensaje en la página');
 
-let paso = 'abrir FM', bien = false;
+let paso = 'abrir FM', bien = false, enviada = false;
 try {
   const { targetInfos } = await cdp('Target.getTargets', {}, null);
   sesion = (await cdp('Target.attachToTarget', { targetId: targetInfos.find(t => t.type === 'page').targetId, flatten: true }, null)).sessionId;
@@ -145,7 +145,7 @@ try {
   await llenar('userAliasInput', FM_USUARIO);
   await llenar('organizationInput', FM_ORGANIZACION);
   if (FM_OFICINA) await llenar('advancedOfficeIdInput', FM_OFICINA, false);
-  await llenar('passwordInput', FM_CLAVE);
+  await llenar('passwordInput', FM_CLAVE); enviada = true;
   const b = await ver(() => { const r = document.getElementById('logi_confirmButton').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
   for (const type of ['mousePressed', 'mouseReleased']) await cdp('Input.dispatchMouseEvent', { type, ...b, button: 'left', clickCount: 1 });
   try { await hasta(() => ver(h => location.host === h && !!document.getElementById('applicationsLink'), new URL(cfg.url).host), 'entrada a FM', 60000); }
@@ -168,4 +168,5 @@ finally {
   try { rmSync(perfil, { recursive: true, force: true, maxRetries: 8, retryDelay: 400 }); } catch {}
 }
 console.log(bien ? 'RESULTADO: lectura completa.' : 'RESULTADO: lectura no completada. No repetir sin revisar el motivo.');
-process.exit(bien ? 0 : 1);
+// 2 = se envió la clave y FM no dejó entrar: el proceso apaga el horario para no bloquear el usuario.
+process.exit(bien ? 0 : enviada && paso === 'ingresar' ? 2 : 1);

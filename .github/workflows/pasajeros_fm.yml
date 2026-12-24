@@ -1,10 +1,13 @@
 name: Pasajeros FM
 
 on:
-  workflow_dispatch:      # solo a mano, con el botón "Run workflow"
+  schedule:
+    - cron: "17 * * * *"    # cada hora, en el minuto 17
+  workflow_dispatch:      # también a mano, con el botón "Run workflow"
 
 permissions:
   contents: read
+  actions: write          # solo para apagar este horario si FM rechaza el ingreso
 
 concurrency:
   group: pasajeros-fm        # nunca dos ingresos a la vez
@@ -20,8 +23,19 @@ jobs:
         with:
           node-version: "24"
       - name: Leer pasajeros en FM
+        id: lectura
         env:
           FM_USUARIO: ${{ secrets.FM_USUARIO }}
           FM_CLAVE: ${{ secrets.FM_CLAVE }}
           FM_ORGANIZACION: AV
-        run: node lector_fm/leer_pasajeros.js
+        run: |
+          codigo=0; node lector_fm/leer_pasajeros.js || codigo=$?
+          if [ "$codigo" = 2 ]; then echo "rechazado=si" >> "$GITHUB_OUTPUT"; fi
+          exit $codigo
+      - name: Apagar el horario si FM rechazó el ingreso
+        if: ${{ failure() && steps.lectura.outputs.rechazado == 'si' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow disable pasajeros_fm.yml --repo "$GITHUB_REPOSITORY"
+          echo "Horario apagado para no bloquear el usuario de FM."
