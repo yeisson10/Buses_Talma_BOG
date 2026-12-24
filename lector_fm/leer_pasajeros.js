@@ -1,13 +1,13 @@
-// PRUEBA: ¿puede GitHub entrar solo a FM y leer un vuelo? SOLO CONSULTA.
-// Hace UN intento de ingreso. No muestra la clave, el usuario ni las cifras de pasajeros.
+// Lector de pasajeros de Amadeus FM. SOLO CONSULTA.
+// Hace un único intento de ingreso. Muestra reservados y aceptados; nunca la clave, el usuario ni nombres de personas.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const cfg = { url: process.env.FM_URL_PRUEBA || 'https://afmgui.si.amadeus.net/1ASIHDFAV/fm/home/RampMobile', aerolinea: 'AV' };
+const cfg = { url: process.env.FM_URL_LOCAL || 'https://afmgui.si.amadeus.net/1ASIHDFAV/fm/home/RampMobile', aerolinea: 'AV' };
 const HOST_INGRESO = 'www.accounts.amadeus.com';
-const PRUEBA = cfg.url.startsWith('file:');
+const LOCAL = cfg.url.startsWith('file:');
 const { FM_USUARIO, FM_CLAVE, FM_ORGANIZACION, FM_OFICINA } = process.env;
 const faltan = Object.entries({ FM_USUARIO, FM_CLAVE, FM_ORGANIZACION }).filter(([, v]) => !v).map(([k]) => k);
 if (faltan.length) { console.log('RESULTADO: faltan los secretos ' + faltan.join(', ')); process.exit(1); }
@@ -16,7 +16,7 @@ const MES = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','
 
 const NAV = ['/usr/bin/google-chrome', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
 if (!NAV) { console.log('RESULTADO: no hay navegador en el servidor.'); process.exit(1); }
-const perfil = mkdtempSync(join(tmpdir(), 'prueba-fm-'));
+const perfil = mkdtempSync(join(tmpdir(), 'lector-fm-'));
 // El navegador no recibe los secretos en su entorno.
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('FM_')));
 const edge = spawn(NAV, ['--remote-debugging-pipe', `--user-data-dir=${perfil}`, '--no-first-run', '--no-default-browser-check',
@@ -41,7 +41,7 @@ async function hasta(f, que, ms = 20000) {
 }
 async function pulsar({ x, y }) {
   const host = await ver(() => location.host);
-  if (!PRUEBA && host !== new URL(cfg.url).host) throw new Error('La ventana ya no está en FM.');
+  if (!LOCAL && host !== new URL(cfg.url).host) throw new Error('La ventana ya no está en FM.');
   for (const type of ['mousePressed', 'mouseReleased']) await cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
 }
 // Único punto donde se buscan botones: solo estos, por su texto exacto. Nada más se puede pulsar.
@@ -92,7 +92,7 @@ async function buscar(fecha, origen, destino) {
   await escribir(campo('departurePort'), origen);
   await escribir(campo('arrivalport'), destino);
   await pulsar(await hasta(() => boton('botonBuscar'), 'botón buscar'));
-  await espera(PRUEBA ? 300 : 3000);
+  await espera(LOCAL ? 300 : 3000);
   let muchos = false;
   const lista = await hasta(async () => {
     const ok = await boton('aceptarAviso'); if (ok) { muchos = true; await pulsar(ok); return null; }
@@ -117,7 +117,7 @@ async function pasajeros(v) {
   await hasta(() => ver(k => location.hash === '#RAMP-' + k, clave), `abrir ${v.vuelo}`);
   await menu('menuPasajeros');
   await hasta(() => ver(k => location.hash === '#PASSENGER-' + k, clave), `pasajeros de ${v.vuelo}`);
-  await espera(PRUEBA ? 200 : 1500);
+  await espera(LOCAL ? 200 : 1500);
   return hasta(async () => { const a = await leerPax(); await espera(400); const b = await leerPax(); return a && JSON.stringify(a) === JSON.stringify(b) ? b : null; }, `cifras de ${v.vuelo}`);
 }
 
@@ -138,9 +138,9 @@ try {
   sesion = (await cdp('Target.attachToTarget', { targetId: targetInfos.find(t => t.type === 'page').targetId, flatten: true }, null)).sessionId;
   await cdp('Page.enable'); await cdp('Page.navigate', { url: cfg.url });
   await hasta(() => ver(() => !!document.getElementById('passwordInput')), 'página de ingreso', 60000);
-  console.log('1. La página de ingreso abre desde aquí: sí');
+  console.log('Página de ingreso: disponible');
   paso = 'ingresar';
-  if (!PRUEBA && await ver(() => location.protocol + '//' + location.host) !== 'https://' + HOST_INGRESO) throw new Error('la página de ingreso no es la de Amadeus; no escribí la clave');
+  if (!LOCAL && await ver(() => location.protocol + '//' + location.host) !== 'https://' + HOST_INGRESO) throw new Error('la página de ingreso no es la de Amadeus; no escribí la clave');
   await espera(1500);
   await llenar('userAliasInput', FM_USUARIO);
   await llenar('organizationInput', FM_ORGANIZACION);
@@ -150,21 +150,22 @@ try {
   for (const type of ['mousePressed', 'mouseReleased']) await cdp('Input.dispatchMouseEvent', { type, ...b, button: 'left', clickCount: 1 });
   try { await hasta(() => ver(h => location.host === h && !!document.getElementById('applicationsLink'), new URL(cfg.url).host), 'entrada a FM', 60000); }
   catch { throw new Error('no entró: ' + await motivo()); }
-  console.log('2. Entró sin ayuda: sí');
+  console.log('Ingreso a FM: correcto');
   paso = 'buscar vuelos';
-  await espera(PRUEBA ? 0 : 2000);
+  await espera(LOCAL ? 0 : 2000);
   const f = new Date(Date.now() - 5 * 3600e3 + 864e5);
   const { lista } = await buscar(`${String(f.getUTCDate()).padStart(2, '0')}-${MES[f.getUTCMonth()]}-${f.getUTCFullYear()}`, 'BOG', 'MIA');
   if (!lista.length) throw new Error('no salió ningún vuelo BOG-MIA de mañana');
-  console.log(`3. Vuelos BOG-MIA de mañana encontrados: ${lista.length}`);
+  console.log(`Vuelos BOG-MIA encontrados: ${lista.length}`);
   paso = 'leer pasajeros';
-  await pasajeros(lista[0]);
-  console.log('4. Leyó reservados y aceptados de un vuelo: sí');
+  const v = lista[0], p = await pasajeros(v);
+  const hora = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
+  console.log(`${v.vuelo} | ${v.origen}-${v.destino} | ${v.fecha} ${v.salida} | Reservados: ${p.Booked} | Aceptados: ${p.Accepted} | Leído: ${hora} (hora Bogotá)`);
   bien = true;
 } catch (e) { console.log(`FALLÓ al ${paso}: ${tapar(e.message)}`); }
 finally {
   if (edge.exitCode === null) { await Promise.race([cdp('Browser.close', {}, null).catch(() => {}), espera(4000)]); await espera(800); }
   try { rmSync(perfil, { recursive: true, force: true, maxRetries: 8, retryDelay: 400 }); } catch {}
 }
-console.log(bien ? 'RESULTADO: SÍ se puede entrar y leer FM desde GitHub.' : 'RESULTADO: NO funcionó. Copie estas líneas y no repita la prueba, para no bloquear el usuario.');
+console.log(bien ? 'RESULTADO: lectura completa.' : 'RESULTADO: lectura no completada. No repetir sin revisar el motivo.');
 process.exit(bien ? 0 : 1);

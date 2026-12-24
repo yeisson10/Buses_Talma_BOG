@@ -1,4 +1,4 @@
-name: Probar ingreso a FM
+name: Pasajeros FM
 
 on:
   workflow_dispatch:      # solo a mano, con el botón "Run workflow"
@@ -7,10 +7,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: probar-fm        # nunca dos ingresos a la vez
+  group: pasajeros-fm        # nunca dos ingresos a la vez
 
 jobs:
-  probar:
+  leer:
     if: github.event.repository.private   # no corre si el repositorio es público
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -19,9 +19,9 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: "24"
-      - name: Entrar a FM y leer un vuelo
+      - name: Leer pasajeros en FM
         env:
           FM_USUARIO: ${{ secrets.FM_USUARIO }}
           FM_CLAVE: ${{ secrets.FM_CLAVE }}
           FM_ORGANIZACION: AV
-        run: node prueba_github/probar.js
+        run: node lector_fm/leer_pasajeros.js
