@@ -2,7 +2,7 @@ name: Pasajeros FM
 
 on:
   schedule:
-    - cron: "17,47 * * * *" # cada media hora, minutos 17 y 47
+    - cron: "2,17,32,47 * * * *"   # cada 15 minutos
   workflow_dispatch:      # también a mano, con el botón "Run workflow"
 
 permissions:
@@ -14,7 +14,6 @@ concurrency:
 
 jobs:
   leer:
-    if: github.event.repository.private   # no corre si el repositorio es público
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
