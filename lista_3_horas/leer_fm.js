@@ -1,5 +1,5 @@
 // Lee en FM los pasajeros de los vuelos de datos/vuelos_fm.json: los que usan bus o no tienen posición todavía.
-// SOLO CONSULTA. Un único intento de ingreso. No muestra la clave, el usuario ni nombres de personas.
+// SOLO CONSULTA. Un solo ingreso; se repite una vez si FM cerró la sesión al recargar. No muestra la clave, el usuario ni nombres de personas.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -157,18 +157,13 @@ const tapar = t => [FM_CLAVE, FM_USUARIO, FM_ORGANIZACION, FM_OFICINA].filter(Bo
 const motivo = async () => tapar((await ver(() => document.body.innerText.split('\n').map(x => x.trim())
   .filter(x => x.length > 12 && /invalid|incorrect|expired|lock|denied|block|verif|one.?time|captcha|robot|failed|error|not authori|must be changed/i.test(x)).slice(0, 4).join(' / '))) || 'sin mensaje en la página');
 
-const ahoraBogota = () => new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 16);
-let paso = 'abrir FM', mudo = false, bien = false, enviada = false;
-const vuelos = [], avisos = [];
-const inicio = Date.now(), sinTiempo = () => Date.now() - inicio > cfg.max_minutos * 60e3;
-const grave = e => /cerró|ya no está/.test(e.message);
-try {
-  const { targetInfos } = await cdp('Target.getTargets', {}, null);
-  sesion = (await cdp('Target.attachToTarget', { targetId: targetInfos.find(t => t.type === 'page').targetId, flatten: true }, null)).sessionId;
+let pestana;
+async function abrirFM(targetId) {
+  pestana = targetId;
+  sesion = (await cdp('Target.attachToTarget', { targetId, flatten: true }, null)).sessionId;
   await cdp('Page.enable'); await cdp('Page.navigate', { url: cfg.url });
-  await hasta(() => ver(() => !!document.getElementById('passwordInput')), 'página de ingreso', 60000);
-  console.log('Página de ingreso: disponible');
-  paso = 'ingresar';
+}
+async function ingresar() {
   if (!LOCAL && await ver(() => location.protocol + '//' + location.host) !== 'https://' + HOST_INGRESO) throw new Error('la página de ingreso no es la de Amadeus; no escribí la clave');
   await espera(1500);
   await llenar('userAliasInput', FM_USUARIO);
@@ -179,17 +174,54 @@ try {
   for (const type of ['mousePressed', 'mouseReleased']) await cdp('Input.dispatchMouseEvent', { type, ...b, button: 'left', clickCount: 1 });
   try { await hasta(() => ver(h => location.host === h && !!document.getElementById('applicationsLink'), new URL(cfg.url).host), 'entrada a FM', 60000); }
   catch { const m = await motivo(); mudo = m === 'sin mensaje en la página'; throw new Error('no entró: ' + m); }
+}
+const enFM = () => ver(h => location.host === h && !!document.getElementById('applicationsLink'), new URL(cfg.url).host);
+// Qué tapaba la pantalla cuando FM se trabó. Solo nombres internos y palabras conocidas: nunca textos, porque FM muestra nombres.
+const pantalla = () => ver(() => {
+  const x = document.querySelector('[id^="flightTopDetails_close_"]'), q = (x ?? document.getElementById('applicationsLink'))?.getBoundingClientRect();
+  const e = q && document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2), t = document.body.innerText;
+  return `vista ${location.hash.slice(1).split('-')[0]}, encima ${e ? [e.tagName, e.id, e.getAttribute('class')].filter(Boolean).join(' ').slice(0, 120) : 'nada'}, palabras ${['session', 'expired', 'error', 'warning', 'loading', 'please wait', 'too many', 'locked', 'not available', 'unable'].filter(p => t.toLowerCase().includes(p)).join(', ') || 'ninguna'}`;
+});
+let recargas = 0, reingresos = 0;
+const trabados = new Set();
+// Si un vuelo se traba y no se deja cerrar, se vuelve a abrir FM y se sigue con los demás. No guarda ni cambia nada.
+async function recargar(v) {
+  const que = `FM se trabó en ${v.vuelo} (${await pantalla().catch(() => 'pantalla sin leer')}).`;
+  console.log(process.env.GITHUB_ACTIONS ? '::warning title=FM::' + que : que);
+  trabados.add(clave(v));
+  if (++recargas > 2) throw new Error('FM se trabó más de dos veces');
+  const trabada = pestana, { targetId } = await cdp('Target.createTarget', { url: 'about:blank' }, null);   // pestaña limpia, misma sesión
+  await cdp('Target.closeTarget', { targetId: trabada }, null);
+  await abrirFM(targetId);
+  let dentro; await hasta(async () => (dentro = await enFM()) || await ver(() => !!document.getElementById('passwordInput')), 'volver a abrir FM', 60000);
+  if (!dentro) { if (reingresos++) throw new Error('FM cerró la sesión dos veces'); await ingresar(); }
+  await espera(LOCAL ? 300 : 2000);
+  console.log('FM recargado; sigo con los demás vuelos.');
+}
+
+const ahoraBogota = () => new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 16);
+let paso = 'abrir FM', mudo = false, bien = false, enviada = false;
+const vuelos = [], avisos = [];
+const inicio = Date.now(), sinTiempo = () => Date.now() - inicio > cfg.max_minutos * 60e3;
+const grave = e => /cerró|ya no está/.test(e.message);
+try {
+  await abrirFM((await cdp('Target.getTargets', {}, null)).targetInfos.find(t => t.type === 'page').targetId);
+  await hasta(() => ver(() => !!document.getElementById('passwordInput')), 'página de ingreso', 60000);
+  console.log('Página de ingreso: disponible');
+  paso = 'ingresar';
+  await ingresar();
   console.log('Ingreso a FM: correcto');
   paso = 'buscar vuelos';
   await espera(LOCAL ? 0 : 2000);
   let seguidos = 0;                                   // fallos seguidos: si FM deja de responder, se para
   let faltan = pedidos;
   const fallidos = new Set();
-  const falla = async (e, vs) => { if (grave(e) || ++seguidos >= 3) throw e; vs.forEach(v => fallidos.add(clave(v))); try { await cerrar(); } catch { await espera(LOCAL ? 300 : 5000); await cerrar(); } };
+  const falla = async (e, vs) => { if (grave(e) || ++seguidos >= 3) throw e; vs.forEach(v => fallidos.add(clave(v))); try { await cerrar(); } catch { await espera(LOCAL ? 300 : 5000); try { await cerrar(); } catch (e) { if (grave(e)) throw e; await recargar(vs[0]); } } };
   // Primero la fecha del vuelo; luego se repiten los que fallaron; al final, el día anterior.
   leer: for (const [atras, repetir] of [[0, false], [0, true], [1, false]]) {
     const grupos = new Map();
     for (const v of faltan) {
+      if (trabados.has(clave(v))) continue;            // se vuelve a probar en la próxima corrida
       if (repetir && !fallidos.has(clave(v))) continue;
       if (atras && Number(v.hora.slice(11, 13)) >= 16) continue;
       const [o, de] = v.sentido === 'salida' ? [cfg.base, v.ciudad] : [v.ciudad, cfg.base];
