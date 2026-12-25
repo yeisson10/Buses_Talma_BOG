@@ -14,7 +14,7 @@ for (let i = 0; i < 3 && d === undefined; i++) {
 if (d === undefined) fin(`TugLog no respondió (${error}).`);
 if (d === null) fin('TugLog no aceptó la clave.');
 const HORA = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/;
-if (!HORA.test(d.ahora) || !HORA.test(d.cio_leido) || !Array.isArray(d.vuelos) || !d.vuelos.every(v => /^(llegada|salida)$/.test(v.sentido) && /^AV\d+[A-Z]?$/.test(v.vuelo) && /^[A-Z]{3}$/.test(v.ciudad) && HORA.test(v.hora))) fin('los vuelos de TugLog no llegaron como se esperaba.');
+if (!HORA.test(d.ahora) || !HORA.test(d.cio_leido) || !Array.isArray(d.vuelos) || !Array.isArray(d.vuelos_cerca) || ![...d.vuelos, ...d.vuelos_cerca].every(v => /^(llegada|salida)$/.test(v.sentido) && /^AV\d+[A-Z]?$/.test(v.vuelo) && /^[A-Z]{3}$/.test(v.ciudad) && HORA.test(v.hora))) fin('los vuelos de TugLog no llegaron como se esperaba.');
 mkdirSync(new URL('datos/', import.meta.url), { recursive: true });
 writeFileSync(new URL('datos/vuelos.json', import.meta.url), JSON.stringify(d, null, 1));
-console.log(`${d.vuelos.length} vuelos en las próximas 3 horas. CIO leído ${d.cio_leido.slice(11)}.`);
+console.log(`${d.vuelos.length} vuelos en las próximas 3 horas y ${d.vuelos_cerca.length} cercanos. CIO leído ${d.cio_leido.slice(11)}.`);

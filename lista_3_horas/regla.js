@@ -19,16 +19,17 @@ export const clave = v => `${v.sentido}|${v.vuelo}|${v.hora}`;
 /** Si la llegada ya despegó, valen los aceptados; si no, los reservados. Sin dato: null, nunca 0. */
 export function pasajerosQueCuentan(v, p) {
   if (!p) return null;
-  if (v.sentido === 'llegada' && ['DEP', 'ON', 'IN'].includes(v.estado) && p.aceptados > 0) return p.aceptados;
+  if (v.sentido === 'llegada' && ['DEP', 'ON', 'IN', 'ARR'].includes(v.estado) && p.aceptados > 0) return p.aceptados;
   return p.reservados > 0 ? p.reservados : null;
 }
 export const buses = n => (n == null ? null : Math.ceil(n / CUPO));
 
-export function armarLista({ ahora, cio_leido, vuelos }, fm, posiciones) {
+export function armarLista({ ahora, cio_leido, vuelos, vuelos_cerca = [] }, fm, posiciones) {
   const por = new Map((fm?.vuelos ?? []).map(x => [clave(x), x]));
-  const filas = vuelos.map(v => {
+  // cerca: recién llegados y hora 3 a 4. Cuentan para los buses a la vez, no salen en la lista de 3 horas.
+  const filas = [...vuelos, ...vuelos_cerca.map(v => ({ ...v, cerca: true }))].map(v => {
     const p = por.get(clave(v)), n = pasajerosQueCuentan(v, p);
-    return { ...v, clase: clase(v, posiciones), reservados: p?.reservados ?? null, aceptados: p?.aceptados ?? null, buses: buses(n) };
+    return { ...v, clase: clase(v, posiciones), reservados: p?.reservados ?? null, aceptados: p?.aceptados ?? null, pasajeros: n, buses: buses(n) };
   }).sort((a, b) => (a.hora < b.hora ? -1 : a.hora > b.hora ? 1 : 0));
   return { ahora, cio_leido, fm_leido: fm?.leido ?? null, filas };
 }

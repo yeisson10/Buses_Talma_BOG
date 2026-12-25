@@ -1,43 +1,132 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Buses para posiciones remotas</title>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Simultaneidad de buses</title>
+<script>
+// Tema: automático según el equipo, o el que se elija con el botón.
+const temaGuardado = () => { try { return localStorage.getItem('tema'); } catch { return null; } };
+const oscuro = matchMedia('(prefers-color-scheme: dark)');
+let tema = ['claro', 'oscuro'].includes(temaGuardado()) ? temaGuardado() : 'automático';
+const ponerTema = () => { document.documentElement.dataset.tema = tema === 'automático' ? (oscuro.matches ? 'oscuro' : 'claro') : tema; };
+ponerTema();
+</script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#e6edf5;color:#333;font:16px/1.4 "Segoe UI",Arial,sans-serif}
-header{background:#00276c;color:#fff;padding:18px 28px;display:flex;flex-wrap:wrap;gap:8px 40px;align-items:center}
-h1{font-size:24px;margin:0;font-weight:600}header p{margin:2px 0 0;color:#c9d6ea;font-size:14px}
-.cifras{margin-left:auto;display:flex;gap:32px}.cifras b{display:block;font-size:30px;line-height:1.1;font-weight:600}.cifras span{font-size:13px;color:#c9d6ea}
-main{max-width:1180px;margin:0 auto;padding:22px 20px 40px}
-.alerta{background:#fff4f4;border-left:4px solid #d32f2f;color:#b22626;padding:10px 14px;margin:0 0 18px}
-h2{color:#00276c;font-size:18px;margin:22px 0 8px;font-weight:600}h2 small{color:#444;font-weight:400;font-size:14px;margin-left:8px}
-.caja{background:#fff;border-top:3px solid #00276c;overflow-x:auto}table{width:100%;border-collapse:collapse}
-th{font-size:13px;color:#444;font-weight:600;text-align:left;padding:10px 14px;border-bottom:1px solid #cfdae8;white-space:nowrap}
-td{padding:10px 14px;border-bottom:1px solid #e6edf5;white-space:nowrap}tr:last-child td{border-bottom:0}
-.n{text-align:right;font-variant-numeric:tabular-nums}.hora{font-weight:600;font-variant-numeric:tabular-nums}.pos{font-weight:600;color:#00276c;font-size:18px}
-.bus{font-weight:700;font-size:20px;color:#00276c}.falta{color:#6b6b6b;font-size:14px;font-weight:400}.vacio{padding:16px 14px}
-footer{font-size:14px;color:#444;margin-top:22px}footer p{margin:4px 0}
-@media(max-width:640px){header{padding:14px 16px}.cifras{margin-left:0;gap:24px}main{padding:14px 10px 30px}th,td{padding:9px 4px;font-size:13px;white-space:normal}th{font-size:11px}th:nth-child(6),td:nth-child(6){display:none}.pos,.bus{font-size:16px}.falta{font-size:12px}h1{font-size:20px}}
+:root{--fondo:#e6edf5;--caja:#fff;--texto:#1d2a3d;--suave:#4a5970;--marca:#00276c;--borde:#cfdae8;--celda:#e9eff6;--uso:#5f87bd;--uso-t:#fff;--raya:#b9c9de;--v:#5fae6e;--v-t:#0b2a12;--a:#f0bd27;--a-t:#352700;--r:#cc2b2b;--r-t:#fff;--r-letra:#b32020;--v-letra:#23702f;color-scheme:light}
+:root[data-tema=oscuro]{--fondo:#0b1424;--caja:#142139;--texto:#e9eff8;--suave:#aebdd3;--marca:#a9c8ff;--borde:#2a3b58;--celda:#1e2d49;--uso:#4f7fc4;--uso-t:#fff;--raya:#41577c;--v:#4fa261;--v-t:#04160a;--a:#e6b325;--a-t:#2a1f00;--r:#d53a3a;--r-t:#fff;--r-letra:#ff8f8f;--v-letra:#86d796;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.4 "Segoe UI",system-ui,Arial,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#00276c;color:#fff;padding:14px 20px;display:flex;align-items:center;gap:16px}[data-tema=oscuro] header{background:#071a40}
+h1{margin:0;font-size:20px;font-weight:600}header p{margin:2px 0 0;font-size:14px;color:#d5e0f3}header .sobre{margin:0;font-weight:600;color:#a8dc7a}
+#tema{margin-left:auto;flex:none;font:inherit;font-size:14px;color:#fff;background:transparent;border:1px solid #8ea8d6;border-radius:6px;padding:7px 12px;cursor:pointer}#tema:hover{background:#ffffff1f}:focus-visible{outline:3px solid #f0bd27;outline-offset:2px}
+main{padding:14px;display:grid;gap:14px;max-width:1180px;margin:0 auto}main>*,section>*{min-width:0}h2{margin:0 0 8px;font-size:17px;font-weight:600;color:var(--marca)}h2 small{font-weight:400;font-size:14px;color:var(--suave);margin-left:8px}
+.alerta{background:var(--r);color:#fff;padding:10px 14px;font-weight:600;border-radius:6px}.alerta+.alerta{margin-top:8px}#aviso:empty,#definir:empty{display:none}
+.caja{background:var(--caja);border-radius:8px;padding:14px}
+#resp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}.num{font-size:64px;line-height:1;font-weight:700;color:var(--marca)}.que{font-size:20px;line-height:1.25;flex:1 1 200px}.que small{display:block;font-size:14px;color:var(--suave)}
+.estado{font-size:24px;font-weight:700}.estado.r{color:var(--r-letra)}.estado.v{color:var(--v-letra)}
+.disp{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--suave)}.disp input{width:74px;font:700 22px "Segoe UI",Arial;text-align:center;padding:5px;border:1px solid var(--suave);border-radius:6px;background:var(--fondo);color:var(--texto)}
+.franjas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fr{background:var(--caja);border-radius:8px;border-top:5px solid var(--uso);padding:8px 10px}.fr p{margin:0;font-size:13px;color:var(--suave);white-space:nowrap}.fr b{display:block;font-size:30px;line-height:1.15;color:var(--marca)}
+.fr.v{border-color:var(--v)}.fr.a{border-color:var(--a)}.fr.r{border-color:var(--r)}.fr.r b{color:var(--r-letra)}
+#cu{display:flex;flex-direction:column;gap:12px}.cuad{overflow-x:auto}
+.cuad table{border-collapse:separate;border-spacing:2px;table-layout:fixed;width:1px;--l:22px;--f:12px}.cuad th,.cuad td{padding:0;height:var(--l);line-height:var(--l);font-size:var(--f);font-weight:400;text-align:left;white-space:nowrap;overflow:hidden}
+.cuad col.q{width:var(--l)}.cuad .kh{width:calc(var(--f)*5.6)}.cuad .kv{width:calc(var(--f)*4.3)}.cuad .kc{width:calc(var(--f)*8.2)}.cuad .kp{width:calc(var(--f)*2.9)}.cuad .kx{width:calc(var(--f)*3.1)}
+.cuad td.q{border-radius:3px;background:var(--celda);text-align:center;font-weight:600;font-size:calc(var(--l)*.6);color:var(--suave)}
+.cuad td.o{background:var(--uso);color:var(--uso-t)}.cuad td.v{background:var(--v);color:var(--v-t)}.cuad td.a{background:var(--a);color:var(--a-t)}.cuad td.r{background:var(--r);color:var(--r-t)}.cuad td.d{background:repeating-linear-gradient(45deg,var(--raya) 0 3px,var(--celda) 3px 6px);color:var(--texto)}
+.cuad .g th{font-weight:600;color:var(--marca);overflow:visible}.cuad .g .s{color:var(--suave);font-weight:400}.cuad .vu,.cuad .po{font-weight:600}.cuad .po{color:var(--marca)}.cuad .n{text-align:right;padding-right:6px}.cuad .to th{font-weight:700}
+.ley{margin:8px 0 0;font-size:13px;color:var(--suave)}.muestra{display:inline-block;width:12px;height:12px;border-radius:2px;margin:0 5px 0 12px;vertical-align:-1px}
+#cv svg{display:block;width:100%}
+.lista{width:100%;border-collapse:collapse;font-size:14px}.lista th,.lista td{text-align:left;padding:8px 4px;border-top:1px solid var(--borde)}.lista th{border:0;font-size:12px;color:var(--suave);font-weight:600}.lista .n{text-align:right}.lista b{color:var(--marca)}
+footer{font-size:13px;color:var(--suave)}footer p{margin:0 0 4px}
+@media(max-width:899px),(orientation:portrait){.cuad .kc,.cuad .kp,.cuad .kx{width:0}.cuad .dt{display:none}.cuad col.dt{display:none}}
+@media(min-width:600px){.franjas{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}}
+/* Televisor y pantallas anchas: todo en una sola vista. Medidas en vh para leer de lejos. */
+@media(min-width:900px) and (orientation:landscape){
+html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column}
+header{padding:1.1vh 1.6vw;flex:none}h1{font-size:2.8vh;line-height:1.2}header p{font-size:1.9vh;margin:0}#tema{font-size:1.7vh;padding:.8vh 1vw}
+main{flex:1;min-height:0;width:100%;max-width:none;padding:1.4vh 1.6vw;display:flex;flex-direction:column;gap:1.4vh}#remotas,#definir,footer,.solo-cel{display:none}
+.alerta{font-size:2vh;padding:.7vh 1vw}.caja{padding:1.2vh 1.2vw}
+#resp{flex-wrap:nowrap;gap:0 1.6vw}.num{font-size:9vh}.que{font-size:3vh;flex:1}.que small{font-size:1.9vh}.estado{font-size:4.4vh;white-space:nowrap}.disp{font-size:1.9vh}.disp input{font-size:3.2vh;width:9vh}
+.franjas{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.7vw}.fr{padding:.7vh .8vw}.fr p{font-size:1.75vh}.fr b{font-size:4.6vh;line-height:1.1}
+#graf{flex:1;min-height:0;display:flex;gap:1vw}#zona{flex:1;min-width:0;display:flex;flex-direction:column}#cu{flex:1;min-height:0;flex-direction:row;gap:1vw}.cuad{flex:1;overflow:hidden}.ley{font-size:1.65vh;margin:.8vh 0 0}
+#cv{flex:0 0 27%;display:flex;flex-direction:column}#cv svg{flex:1;min-height:0}.dos #cv{display:none}#cv h2{font-size:2vh}
+}
 </style></head><body>
-<header><div><h1>Buses para posiciones remotas</h1><p id="sub"></p></div><div class="cifras" id="cifras"></div></header>
-<main><div id="aviso"></div><section id="remotas"></section><section id="definir"></section><footer id="pie"></footer></main>
+<header><div><p class="sobre">Posiciones remotas · Avianca · BOG</p><h1 id="tit">Simultaneidad de buses</h1><p id="sub"></p></div><button id="tema" type="button"></button></header>
+<main><div id="aviso"></div><div id="resp" class="caja"></div><div class="franjas" id="fr"></div>
+<div id="graf"><div id="zona"><div id="cu"></div><p class="ley" id="ley"></p></div><div id="cv" class="caja"></div></div>
+<section id="remotas"></section><section id="definir"></section><footer id="pie"></footer></main>
 <script>
 const D = /*DATOS*/null;
-const h = t => t.slice(11, 16), id = x => document.getElementById(x), esc = t => String(t ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-const dia = t => t.slice(8, 10) + '/' + t.slice(5, 7), falta = '<span class="falta">Falta leer FM</span>';
-const de = c => D.filas.filter(f => f.clase === c), num = n => n === null ? '<span class="falta">–</span>' : n;
-const tabla = (filas, definir) => `<div class="caja"><table><thead><tr><th>Hora</th><th>Vuelo</th><th>Movimiento</th><th>Posición</th><th class="n">Reservados</th><th class="n">Aceptados</th><th class="n">${definir ? 'Buses si es remota' : 'Buses'}</th></tr></thead><tbody>${filas.map(f =>
-  `<tr><td class="hora">${h(f.hora)}</td><td>${esc(f.vuelo)}</td><td>${f.sentido === 'salida' ? 'Sale a' : 'Llega de'} ${esc(f.ciudad)}</td><td class="pos">${esc(f.posicion) || '<span class="falta">Por definir</span>'}</td><td class="n">${num(f.reservados)}</td><td class="n">${num(f.aceptados)}</td><td class="n bus">${f.buses ?? falta}</td></tr>`).join('')}</tbody></table></div>`;
-const R = de('remota'), P = de('por_definir'), N = de('nacional_79_80'), C = de('contacto');
-const total = R.some(f => f.buses === null) ? '–' : R.reduce((a, f) => a + f.buses, 0);
-const vuelos = n => `${n} ${n === 1 ? 'vuelo' : 'vuelos'}`;
-id('sub').textContent = `Bogotá, próximas 3 horas desde las ${h(D.ahora)} del ${dia(D.ahora)}. CIO leído ${h(D.cio_leido)}. FM ${D.fm_leido ? 'leído ' + h(D.fm_leido) : 'sin leer'}.`;
-id('cifras').innerHTML = `<div><b>${total}</b><span>buses confirmados</span></div><div><b>${R.length}</b><span>en remota</span></div><div><b>${P.length}</b><span>por definir</span></div>`;
-id('remotas').innerHTML = `<h2>En posición remota<small>${vuelos(R.length)}</small></h2>` + (R.length ? tabla(R) : '<div class="caja vacio">Ningún vuelo en remota en las próximas 3 horas.</div>');
-id('definir').innerHTML = P.length ? `<h2>Sin posición todavía<small>${vuelos(P.length)}. El CIO aún no la asigna</small></h2>` + tabla(P, true) : '';
-id('pie').innerHTML = `<p>Un bus por cada 50 pasajeros. Se cuentan los reservados; si la llegada ya despegó, los aceptados.</p><p>No usan bus: ${vuelos(C.length)} en contacto${N.length ? ` y ${N.length} nacionales en la 79 o la 80 (${N.map(f => esc(f.vuelo)).join(', ')})` : ''}.</p>`;
+const S = D.sim, id = x => document.getElementById(x), h = t => t.slice(11, 16), dia = t => t.slice(8, 10) + '/' + t.slice(5, 7);
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+const CIUDAD = Object.fromEntries(`ADZ San Andrés|APO Carepa|AUC Arauca|AXM Armenia|BAQ Barranquilla|BGA Bucaramanga|CLO Cali|CTG Cartagena|CUC Cúcuta|CZU Corozal|EJA Barrancabermeja|EYP Yopal|FLA Florencia|IBE Ibagué|IPI Ipiales|LET Leticia|MDE Medellín|MTR Montería|MZL Manizales|NVA Neiva|PEI Pereira|PPN Popayán|PSO Pasto|PUU Puerto Asís|RCH Riohacha|SMR Santa Marta|TCO Tumaco|UIB Quibdó|VUP Valledupar|VVC Villavicencio|AEP Buenos Aires|EZE Buenos Aires|ASU Asunción|AUA Aruba|BCN Barcelona|BOS Boston|CCS Caracas|CDG París|CUN Cancún|CUR Curazao|CUZ Cusco|DFW Dallas|EWR Newark|FLL Fort Lauderdale|GIG Río de Janeiro|GRU São Paulo|GUA Guatemala|GYE Guayaquil|HAV La Habana|IAD Washington|JFK Nueva York|LAX Los Ángeles|LHR Londres|LIM Lima|LPB La Paz|MAD Madrid|MCO Orlando|MEX México|MIA Miami|MVD Montevideo|ORD Chicago|PTY Panamá|PUJ Punta Cana|SAL San Salvador|SCL Santiago|SDQ Santo Domingo|SJO San José|SJU San Juan|TPA Tampa|UIO Quito|VVI Santa Cruz|YUL Montreal|YYZ Toronto`.split('|').map(x => [x.slice(0, 3), x.slice(4)]));
+const ciudad = c => esc(CIUDAD[c] ?? c);
+const guardar = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+const guardado = () => { try { return localStorage.getItem('buses_disponibles') || ''; } catch { return ''; } };
+let disp = /^\d{1,3}$/.test(guardado()) ? Number(guardado()) : null;
+// Rojo: no alcanzan. Amarillo: más del 65 % en uso. Verde: hay holgura. Sin el número de disponibles, azul.
+const color = n => disp === null ? 'o' : n > disp ? 'r' : n > disp * 0.65 ? 'a' : 'v';
+const filas = clase => D.filas.filter(f => f.clase === clase && !(f.cerca && f.hora <= D.ahora));
+
+id('tit').textContent = `Simultaneidad de buses, ${h(D.ahora)} a ${h(S.franjas.at(-1).hasta)}`;
+id('sub').textContent = `Actualizado ${h(D.ahora)} del ${dia(D.ahora)}. CIO ${h(D.cio_leido)}, FM ${D.fm_leido ? h(D.fm_leido) : 'sin leer'}.`;
+id('resp').innerHTML = '<div class="num" id="num"></div><div class="que" id="que" aria-live="polite"></div><div class="estado" id="estado"></div><div class="disp"><label for="nd">Buses disponibles<br>con conductor</label><input id="nd" type="number" min="0" max="200" inputmode="numeric" placeholder="–"></div>';
+
+function cuadricula(grupos, dudas) {
+  const K = S.columnas, horas = K.map((c, i) => `<th class="q" style="overflow:visible">${/[03]0$/.test(h(c.hora)) && i < K.length - 1 ? h(c.hora) : ''}</th>`).join('');
+  const cuerpo = grupos.map(([sentido, vs], g) => `<tr class="g"><th>${sentido === 'llegada' ? 'Llegadas' : 'Salidas'}</th><th></th><th class="s dt">${sentido === 'llegada' ? 'Desde' : 'Hacia'}</th><th class="s dt">Pos.</th><th class="s n dt">Pax</th>${g ? K.map(() => '<th></th>').join('') : horas}</tr>` + vs.map(v =>
+    `<tr><td>${v.sentido === 'llegada' && v.hora <= D.ahora ? 'llegó ' : ''}${h(v.hora)}</td><td class="vu">${esc(v.vuelo)}</td><td class="dt">${ciudad(v.ciudad)}</td><td class="po dt">${esc(v.posicion) || '–'}</td><td class="n dt">${v.pasajeros ?? 'Falta'}</td>${v.ocupa.map((n, i) => `<td class="q ${n ? (v.clase === 'remota' ? color(K[i].buses) : 'd') : ''}">${n || ''}</td>`).join('')}</tr>`).join('')).join('');
+  const pie = (t, k, c) => `<tr class="to"><th colspan="2">${t}</th><th class="dt"></th><th class="dt"></th><th class="dt"></th>${K.map(x => `<td class="q ${c && x[k] ? color(x[k]) : ''}">${x[k]}</td>`).join('')}</tr>`;
+  return `<div class="caja cuad"><table><colgroup><col class="kh"><col class="kv"><col class="kc dt"><col class="kp dt"><col class="kx dt">${K.map(() => '<col class="q">').join('')}</colgroup><tbody>${cuerpo}${pie('Total de buses', 'buses', true)}${dudas ? pie('Con por definir', 'posibles') : ''}</tbody></table></div>`;
+}
+function curva(tv) {
+  const cv = id('cv'); cv.innerHTML = '<h2>Buses ocupados</h2>'; if (!cv.offsetParent) return;
+  const est = getComputedStyle(cv), W = cv.clientWidth - parseFloat(est.paddingLeft) * 2, H = tv ? cv.clientHeight - cv.firstChild.offsetHeight - parseFloat(est.paddingTop) * 2 - 12 : 190, f = tv ? innerHeight * 0.017 : 12;
+  const n = S.curva.length, x0 = f * 2, y0 = H - f * 1.8, tope = Math.max(4, S.pico_posible, disp ?? 0) * 1.12, X = i => x0 + i * (W - x0 - 4) / n, Y = v => y0 - v * (y0 - f) / tope;
+  const linea = k => { let d = `M${X(0)} ${Y(S.curva[0][k])}`; for (let i = 1; i <= n; i++) { d += 'H' + X(i).toFixed(1); if (i < n) d += 'V' + Y(S.curva[i][k]).toFixed(1); } return d; };
+  const cada = Math.ceil(tope / 5), t0 = Date.parse(D.ahora + 'Z') / 6e4; let g = '';
+  for (let v = 0; v <= tope; v += cada) g += `<line x1="${x0}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--borde)"/><text x="${x0 - 6}" y="${Y(v) + f * 0.35}" text-anchor="end">${v}</text>`;
+  for (let i = 0; i < n; i++) if ((t0 + i) % 60 === 0) g += `<text x="${X(i)}" y="${H - 2}" text-anchor="${i < 12 ? 'start' : i > n - 12 ? 'end' : 'middle'}">${new Date((t0 + i) * 6e4).toISOString().slice(11, 16)}</text>`;
+  if (S.pico_posible > S.pico) g += `<path d="${linea(1)}" fill="none" stroke-width="2" stroke-dasharray="5 4" style="stroke:var(--suave)"/>`;
+  g += `<path d="${linea(0)}V${y0}H${x0}Z" opacity=".25" style="fill:var(--uso)"/><path d="${linea(0)}" fill="none" stroke-width="2.5" style="stroke:var(--uso)"/>`;
+  if (disp !== null) g += `<line x1="${x0}" x2="${W}" y1="${Y(disp)}" y2="${Y(disp)}" stroke-width="2" stroke-dasharray="7 5" style="stroke:var(--r)"/><text x="${W}" y="${Y(disp) - 6}" text-anchor="end" style="fill:var(--r-letra)">Disponibles ${disp}</text>`;
+  cv.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Pico de ${plural(S.pico, 'bus', 'buses')} a la vez" font-size="${f}" style="fill:var(--suave)">${g}</svg>`);
+}
+function pintar() {
+  const tv = matchMedia('(min-width:900px) and (orientation:landscape)').matches;
+  const top = S.franjas.reduce((m, f) => (f.buses > (m?.buses ?? 0) ? f : m), null), sin = [...new Set(S.franjas.flatMap(f => f.sin_dato))], faltan = disp === null ? 0 : S.pico - disp;
+  id('num').textContent = S.pico;
+  id('que').innerHTML = (top ? `${S.pico === 1 ? 'bus necesario' : 'buses a la vez'}, de ${h(top.desde)} a ${h(top.hasta)}` : 'No se necesitan buses confirmados en las próximas 4 horas')
+    + (S.pico_posible > S.pico ? `<small>Hasta ${S.pico_posible} si los vuelos sin posición quedan en remota.</small>` : '') + (sin.length ? `<small>Falta leer pasajeros de ${sin.map(esc).join(', ')}. No están sumados.</small>` : '');
+  id('estado').className = 'estado ' + (faltan > 0 ? 'r' : 'v'); id('estado').textContent = disp === null ? '' : faltan > 0 ? (faltan === 1 ? 'Falta 1' : 'Faltan ' + faltan) : 'Alcanzan';
+  id('fr').innerHTML = S.franjas.map(f => `<div class="fr ${disp === null ? '' : color(f.buses)}"><p>${h(f.desde)} a ${h(f.hasta)}</p><b>${f.buses}</b><p>${f.posibles > f.buses ? `+${f.posibles - f.buses} ${f.completa ? "por definir" : "o más"}` : f.completa ? (f.buses === 1 ? 'bus' : 'buses') : 'puede subir'}</p></div>`).join('');
+  const grupos = ['llegada', 'salida'].map(s => [s, S.renglones.filter(v => v.sentido === s)]).filter(g => g[1].length), dudas = S.renglones.some(v => v.clase === 'por_definir');
+  const dos = tv && grupos.length === 2 && S.renglones.length > 14, partes = dos ? grupos.map(g => [g]) : [grupos];
+  id('graf').classList.toggle('dos', dos);
+  id('cu').innerHTML = S.renglones.length ? partes.map(p => cuadricula(p, dudas)).join('') : '<div class="caja">Ningún vuelo ocupa buses en las próximas 4 horas.</div>';
+  const m = c => `<span class="muestra" style="background:var(--${c})"></span>`;
+  id('ley').innerHTML = `Cada cuadro son 10 minutos y dice cuántos buses ocupa el vuelo. El total es el máximo al mismo tiempo${dos ? ', con llegadas y salidas' : ''}.${disp === null ? '' : `${m('v')}Hay holgura${m('a')}Más del 65 % en uso${m('r')}No alcanzan`}${dudas ? `${m('raya')}Sin posición, no suma.` : ''} Al final puede subir: faltan salidas de más adelante.`;
+  if (tv && S.renglones.length) {   // el cuadro más grande que quepa a lo alto y a lo ancho, siempre cuadrado
+    const cajas = [...document.querySelectorAll('.cuad')], e = getComputedStyle(cajas[0]), alto = cajas[0].clientHeight - parseFloat(e.paddingTop) * 2, ancho = cajas[0].clientWidth - parseFloat(e.paddingLeft) * 2;
+    const r = Math.max(...cajas.map(c => c.querySelectorAll('tr').length)), k = S.columnas.length; let l = innerHeight * 0.05, f;
+    do { l -= 0.5; f = Math.min(l * 0.8, innerHeight * 0.021); } while (l > 6 && ((l + 2) * r + 2 > alto || f * 24.1 + 12 + (l + 2) * k > ancho));
+    cajas.forEach(c => { const t = c.firstElementChild; t.style.setProperty('--l', l + 'px'); t.style.setProperty('--f', f + 'px'); });
+  }
+  curva(tv);
+}
+const lista = (vs, definir) => `<div class="caja" style="overflow-x:auto"><table class="lista"><thead><tr><th>Hora</th><th>Vuelo</th><th>Ruta</th><th>Pos.</th><th class="n">Pax</th><th class="n">${definir ? 'Si es remota' : 'Buses'}</th></tr></thead><tbody>${vs.map(f => `<tr><td>${h(f.hora)}</td><td>${esc(f.vuelo)}</td><td>${f.sentido === 'salida' ? 'Sale a' : 'Llega de'} ${ciudad(f.ciudad)}</td><td><b>${esc(f.posicion) || '–'}</b></td><td class="n">${f.pasajeros ?? 'Falta'}</td><td class="n"><b>${f.buses ?? '–'}</b></td></tr>`).join('')}</tbody></table></div>`;
+const R = filas('remota'), P = filas('por_definir'), C = filas('contacto'), N = filas('nacional_79_80');
+id('remotas').innerHTML = `<h2>En posición remota<small>${plural(R.length, 'vuelo', 'vuelos')}</small></h2>` + (R.length ? lista(R) : '<div class="caja">Ninguno en las próximas 4 horas.</div>');
+id('definir').innerHTML = P.length ? `<h2>Sin posición todavía<small>${plural(P.length, 'vuelo', 'vuelos')}</small></h2>` + lista(P, true) : '';
+id('pie').innerHTML = `<p>Un bus por cada 50 pasajeros reservados; si la llegada ya despegó, aceptados.</p><p>Llegadas: el bus se cuenta desde 5 minutos antes hasta 25 después. Salidas: desde 50 minutos antes, 25 minutos por bus, y cada uno sale 5 minutos después del anterior.</p><p>No usan bus: ${plural(C.length, 'vuelo', 'vuelos')} en contacto${N.length ? ` y ${plural(N.length, 'nacional', 'nacionales')} en la 79 o la 80` : ''}.</p>`;
 function vigencia() {
   const min = Math.round((Date.now() - Date.parse(D.ahora + ':00-05:00')) / 6e4);
-  id('aviso').innerHTML = min > 40 ? `<div class="alerta">Estos datos son de las ${h(D.ahora)} del ${dia(D.ahora)}. No están al día.</div>` : '';
-  if (Date.parse(D.ahora) - Date.parse(D.cio_leido) > 30 * 6e4) id('aviso').innerHTML += `<div class="alerta">El CIO no se actualiza desde las ${h(D.cio_leido)}. Las posiciones pueden haber cambiado.</div>`;
+  const av = (min > 40 ? `<div class="alerta">No está al día: estos datos son de las ${h(D.ahora)} del ${dia(D.ahora)}.</div>` : '')
+    + (Date.parse(D.ahora) - Date.parse(D.cio_leido) > 30 * 6e4 ? `<div class="alerta">El CIO no se actualiza desde las ${h(D.cio_leido)}. Las posiciones pueden haber cambiado.</div>` : '');
+  if (id('aviso').innerHTML !== av) { id('aviso').innerHTML = av; pintar(); }
 }
-vigencia(); setInterval(vigencia, 60000);
-if (location.protocol === 'https:') setInterval(() => { if (navigator.onLine) location.reload(); }, 120000);   // trae la lista nueva sola
+id('nd').value = disp ?? '';
+id('nd').addEventListener('input', e => { const v = e.target.value.trim(); disp = /^\d{1,3}$/.test(v) ? Number(v) : null; guardar('buses_disponibles', disp); pintar(); });
+const rotulo = () => { id('tema').textContent = 'Tema: ' + tema; };
+id('tema').addEventListener('click', () => { tema = { 'automático': 'claro', claro: 'oscuro', oscuro: 'automático' }[tema]; guardar('tema', tema === 'automático' ? null : tema); ponerTema(); rotulo(); });
+oscuro.addEventListener('change', ponerTema);
+rotulo(); pintar(); vigencia(); setInterval(vigencia, 60000); addEventListener('resize', pintar);
+if (location.protocol === 'https:') setInterval(() => { if (navigator.onLine && document.activeElement !== id('nd')) location.reload(); }, 120000);   // trae los datos nuevos sola
 </script></body></html>
