@@ -1,0 +1,123 @@
+{
+ "vuelos": [
+  {
+   "sentido": "llegada",
+   "vuelo": "AV9569",
+   "ciudad": "MDE",
+   "hora": "2026-12-24T22:20",
+   "posicion": "77"
+  },
+  {
+   "sentido": "llegada",
+   "vuelo": "AV5214",
+   "ciudad": "PEI",
+   "hora": "2026-12-24T22:28",
+   "posicion": "82"
+  },
+  {
+   "sentido": "llegada",
+   "vuelo": "AV9236",
+   "ciudad": "CLO",
+   "hora": "2026-12-24T22:30",
+   "posicion": "61"
+  },
+  {
+   "sentido": "salida",
+   "vuelo": "AV164",
+   "ciudad": "GUA",
+   "hora": "2026-12-24T22:40",
+   "posicion": "62"
+  },
+  {
+   "sentido": "llegada",
+   "vuelo": "AV9531",
+   "ciudad": "BAQ",
+   "hora": "2026-12-24T22:55",
+   "posicion": ""
+  },
+  {
+   "sentido": "llegada",
+   "vuelo": "AV9819",
+   "ciudad": "CTG",
+   "hora": "2026-12-24T23:03",
+   "posicion": ""
+  },
+  {
+   "sentido": "llegada",
+   "vuelo": "AV9781",
+   "ciudad": "ADZ",
+   "hora": "2026-12-24T23:13",
+   "posicion": ""
+  },
+  {
+   "sentido": "llegada",
+   "vuelo": "AV5212",
+   "ciudad": "AXM",
+   "hora": "2026-12-24T23:14",
+   "posicion": ""
+  },
+  {
+   "sentido": "llegada",
+   "vuelo": "AV4823",
+   "ciudad": "SMR",
+   "hora": "2026-12-24T23:16",
+   "posicion": "105"
+  },
+  {
+   "sentido": "llegada",
+   "vuelo": "AV9529",
+   "ciudad": "BAQ",
+   "hora": "2026-12-24T23:20",
+   "posicion": ""
+  },
+  {
+   "sentido": "llegada",
+   "vuelo": "AV9824",
+   "ciudad": "PEI",
+   "hora": "2026-12-24T23:22",
+   "posicion": ""
+  },
+  {
+   "sentido": "llegada",
+   "vuelo": "AV9220",
+   "ciudad": "CLO",
+   "hora": "2026-12-24T23:24",
+   "posicion": ""
+  },
+  {
+   "sentido": "llegada",
+   "vuelo": "AV8497",
+   "ciudad": "MTR",
+   "hora": "2026-12-24T23:26",
+   "posicion": ""
+  },
+  {
+   "sentido": "llegada",
+   "vuelo": "AV9335",
+   "ciudad": "MDE",
+   "hora": "2026-12-24T23:28",
+   "posicion": ""
+  },
+  {
+   "sentido": "llegada",
+   "vuelo": "AV9485",
+   "ciudad": "CUC",
+   "hora": "2026-12-24T23:28",
+   "posicion": ""
+  },
+  {
+   "sentido": "llegada",
+   "vuelo": "AV9517",
+   "ciudad": "CTG",
+   "hora": "2026-12-24T23:29",
+   "posicion": ""
+  },
+  {
+   "sentido": "salida",
+   "vuelo": "AV8396",
+   "ciudad": "UIO",
+   "hora": "2026-12-24T23:30",
+   "posicion": "64"
+  }
+ ]
+}
