@@ -11,6 +11,7 @@ const ENTRADA = process.env.FM_ENTRADA || new URL('datos/vuelos_fm.json', AQUI);
 const SALIDA = process.env.FM_SALIDA || new URL('datos/pasajeros.json', AQUI);
 const pedidos = JSON.parse(readFileSync(ENTRADA, 'utf8')).vuelos;
 const clave = v => `${v.sentido}|${v.vuelo}|${v.hora}`;
+if (!pedidos.length) { console.log('RESULTADO: ningún vuelo para leer en FM en las próximas 3 horas.'); process.exit(0); }
 // Horas como número de minutos; todas son hora local escrita, sin zona.
 const minutos = t => Date.parse(t + 'Z') / 6e4;
 const fechaFM = min => { const f = new Date(min * 6e4); return `${String(f.getUTCDate()).padStart(2, '0')}-${MES[f.getUTCMonth()]}-${f.getUTCFullYear()}`; };

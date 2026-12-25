@@ -1,8 +1,10 @@
 # Buses Talma BOG
 
-Planeación de buses para vuelos en posición remota, aeropuerto El Dorado (BOG).
+Planeación de buses para vuelos en posición remota, aeropuerto El Dorado (BOG): llegadas y salidas de las próximas 3 horas.
 
-- `lector_fm/`: lee en Amadeus FM los pasajeros reservados y aceptados. Solo consulta.
-- `.github/workflows/pasajeros_fm.yml`: ejecuta el lector desde **Actions → Pasajeros FM → Run workflow** y, sola, cada 15 minutos. Si FM rechaza el ingreso, el horario se apaga.
+- `lista_3_horas/traer_vuelos.js`: pide los vuelos y su posición. Solo lectura.
+- `lista_3_horas/leer_fm.js`: lee en Amadeus FM los pasajeros reservados y aceptados. Solo consulta.
+- `lista_3_horas/armar.js`: calcula los buses (uno por cada 50 pasajeros) y arma la lista.
+- `.github/workflows/pasajeros_fm.yml`: hace todo cada 15 minutos. Si FM rechaza el ingreso, el horario se apaga.
 
-El usuario y la clave de FM se guardan en los secretos del repositorio, nunca en los archivos.
+Los usuarios y claves se guardan en los secretos del repositorio, nunca en los archivos.

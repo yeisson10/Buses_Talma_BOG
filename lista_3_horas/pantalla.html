@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Buses para posiciones remotas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e6edf5;color:#333;font:16px/1.4 "Segoe UI",Arial,sans-serif}
+header{background:#00276c;color:#fff;padding:18px 28px;display:flex;flex-wrap:wrap;gap:8px 40px;align-items:center}
+h1{font-size:24px;margin:0;font-weight:600}header p{margin:2px 0 0;color:#c9d6ea;font-size:14px}
+.cifras{margin-left:auto;display:flex;gap:32px}.cifras b{display:block;font-size:30px;line-height:1.1;font-weight:600}.cifras span{font-size:13px;color:#c9d6ea}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 40px}
+.alerta{background:#fff4f4;border-left:4px solid #d32f2f;color:#b22626;padding:10px 14px;margin:0 0 18px}
+h2{color:#00276c;font-size:18px;margin:22px 0 8px;font-weight:600}h2 small{color:#444;font-weight:400;font-size:14px;margin-left:8px}
+.caja{background:#fff;border-top:3px solid #00276c;overflow-x:auto}table{width:100%;border-collapse:collapse}
+th{font-size:13px;color:#444;font-weight:600;text-align:left;padding:10px 14px;border-bottom:1px solid #cfdae8;white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid #e6edf5;white-space:nowrap}tr:last-child td{border-bottom:0}
+.n{text-align:right;font-variant-numeric:tabular-nums}.hora{font-weight:600;font-variant-numeric:tabular-nums}.pos{font-weight:600;color:#00276c;font-size:18px}
+.bus{font-weight:700;font-size:20px;color:#00276c}.falta{color:#6b6b6b;font-size:14px;font-weight:400}.vacio{padding:16px 14px}
+footer{font-size:14px;color:#444;margin-top:22px}footer p{margin:4px 0}
+@media(max-width:640px){header{padding:14px 16px}.cifras{margin-left:0;gap:24px}main{padding:14px 10px 30px}th,td{padding:9px 4px;font-size:13px;white-space:normal}th{font-size:11px}th:nth-child(6),td:nth-child(6){display:none}.pos,.bus{font-size:16px}.falta{font-size:12px}h1{font-size:20px}}
+</style></head><body>
+<header><div><h1>Buses para posiciones remotas</h1><p id="sub"></p></div><div class="cifras" id="cifras"></div></header>
+<main><div id="aviso"></div><section id="remotas"></section><section id="definir"></section><footer id="pie"></footer></main>
+<script>
+const D = /*DATOS*/null;
+const h = t => t.slice(11, 16), id = x => document.getElementById(x), esc = t => String(t ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const dia = t => t.slice(8, 10) + '/' + t.slice(5, 7), falta = '<span class="falta">Falta leer FM</span>';
+const de = c => D.filas.filter(f => f.clase === c), num = n => n === null ? '<span class="falta">–</span>' : n;
+const tabla = (filas, definir) => `<div class="caja"><table><thead><tr><th>Hora</th><th>Vuelo</th><th>Movimiento</th><th>Posición</th><th class="n">Reservados</th><th class="n">Aceptados</th><th class="n">${definir ? 'Buses si es remota' : 'Buses'}</th></tr></thead><tbody>${filas.map(f =>
+  `<tr><td class="hora">${h(f.hora)}</td><td>${esc(f.vuelo)}</td><td>${f.sentido === 'salida' ? 'Sale a' : 'Llega de'} ${esc(f.ciudad)}</td><td class="pos">${esc(f.posicion) || '<span class="falta">Por definir</span>'}</td><td class="n">${num(f.reservados)}</td><td class="n">${num(f.aceptados)}</td><td class="n bus">${f.buses ?? falta}</td></tr>`).join('')}</tbody></table></div>`;
+const R = de('remota'), P = de('por_definir'), N = de('nacional_79_80'), C = de('contacto');
+const total = R.some(f => f.buses === null) ? '–' : R.reduce((a, f) => a + f.buses, 0);
+const vuelos = n => `${n} ${n === 1 ? 'vuelo' : 'vuelos'}`;
+id('sub').textContent = `Bogotá, próximas 3 horas desde las ${h(D.ahora)} del ${dia(D.ahora)}. CIO leído ${h(D.cio_leido)}. FM ${D.fm_leido ? 'leído ' + h(D.fm_leido) : 'sin leer'}.`;
+id('cifras').innerHTML = `<div><b>${total}</b><span>buses confirmados</span></div><div><b>${R.length}</b><span>en remota</span></div><div><b>${P.length}</b><span>por definir</span></div>`;
+id('remotas').innerHTML = `<h2>En posición remota<small>${vuelos(R.length)}</small></h2>` + (R.length ? tabla(R) : '<div class="caja vacio">Ningún vuelo en remota en las próximas 3 horas.</div>');
+id('definir').innerHTML = P.length ? `<h2>Sin posición todavía<small>${vuelos(P.length)}. El CIO aún no la asigna</small></h2>` + tabla(P, true) : '';
+id('pie').innerHTML = `<p>Un bus por cada 50 pasajeros. Se cuentan los reservados; si la llegada ya despegó, los aceptados.</p><p>No usan bus: ${vuelos(C.length)} en contacto${N.length ? ` y ${N.length} nacionales en la 79 o la 80 (${N.map(f => esc(f.vuelo)).join(', ')})` : ''}.</p>`;
+function vigencia() {
+  const min = Math.round((Date.now() - Date.parse(D.ahora + ':00-05:00')) / 6e4);
+  id('aviso').innerHTML = min > 30 ? `<div class="alerta">Estos datos son de las ${h(D.ahora)} del ${dia(D.ahora)}. No están al día.</div>` : '';
+  if (Date.parse(D.ahora) - Date.parse(D.cio_leido) > 30 * 6e4) id('aviso').innerHTML += `<div class="alerta">El CIO no se actualiza desde las ${h(D.cio_leido)}. Las posiciones pueden haber cambiado.</div>`;
+}
+vigencia(); setInterval(vigencia, 60000);
+</script></body></html>

@@ -1,0 +1,34 @@
+// Reglas de la lista: qué vuelo usa bus, cuántos pasajeros se cuentan y cuántos buses son.
+export const CUPO = 50;
+// 79 y 80 con vuelo nacional: en agosto 0 de 120 usaron bus. Si cambia, se deja la lista vacía.
+export const SIN_BUS_NACIONAL = ['79', '80'];
+
+export function leerPosiciones(csv) {
+  const m = new Map();
+  for (const l of csv.trim().split(/\r?\n/).slice(1)) { const [pos, , , tipo] = l.split(','); m.set(pos.trim().toUpperCase(), tipo.trim()); }
+  return m;
+}
+/** remota: usa bus | por_definir: sin posición o posición desconocida | nacional_79_80 | contacto */
+export function clase(v, posiciones) {
+  const tipo = posiciones.get((v.posicion || '').toUpperCase());
+  if (!tipo) return 'por_definir';
+  if (tipo !== 'Remota') return 'contacto';
+  return !v.internacional && SIN_BUS_NACIONAL.includes(v.posicion) ? 'nacional_79_80' : 'remota';
+}
+export const clave = v => `${v.sentido}|${v.vuelo}|${v.hora}`;
+/** Si la llegada ya despegó, valen los aceptados; si no, los reservados. Sin dato: null, nunca 0. */
+export function pasajerosQueCuentan(v, p) {
+  if (!p) return null;
+  if (v.sentido === 'llegada' && ['DEP', 'ON', 'IN'].includes(v.estado) && p.aceptados > 0) return p.aceptados;
+  return p.reservados > 0 ? p.reservados : null;
+}
+export const buses = n => (n == null ? null : Math.ceil(n / CUPO));
+
+export function armarLista({ ahora, cio_leido, vuelos }, fm, posiciones) {
+  const por = new Map((fm?.vuelos ?? []).map(x => [clave(x), x]));
+  const filas = vuelos.map(v => {
+    const p = por.get(clave(v)), n = pasajerosQueCuentan(v, p);
+    return { ...v, clase: clase(v, posiciones), reservados: p?.reservados ?? null, aceptados: p?.aceptados ?? null, buses: buses(n) };
+  }).sort((a, b) => (a.hora < b.hora ? -1 : a.hora > b.hora ? 1 : 0));
+  return { ahora, cio_leido, fm_leido: fm?.leido ?? null, filas };
+}

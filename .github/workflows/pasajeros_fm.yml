@@ -1,9 +1,9 @@
-name: Pasajeros FM
+name: Buses para posiciones remotas
 
 on:
   schedule:
     - cron: "2,17,32,47 * * * *"   # cada 15 minutos
-  workflow_dispatch:      # también a mano, con el botón "Run workflow"
+  workflow_dispatch:      # lo activa el Despertador FM; también a mano
 
 permissions:
   contents: read
@@ -15,12 +15,16 @@ concurrency:
 jobs:
   leer:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 14
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: "24"
+      - name: Traer los vuelos de TugLog
+        env:
+          TUGLOG_CONEXION: ${{ secrets.TUGLOG_CONEXION }}
+        run: node lista_3_horas/traer_vuelos.js && node lista_3_horas/preparar.js
       - name: Leer pasajeros en FM
         id: lectura
         env:
@@ -28,9 +32,12 @@ jobs:
           FM_CLAVE: ${{ secrets.FM_CLAVE }}
           FM_ORGANIZACION: AV
         run: |
-          codigo=0; node lector_fm/leer_pasajeros.js || codigo=$?
+          codigo=0; node lista_3_horas/leer_fm.js || codigo=$?
           if [ "$codigo" = 2 ]; then echo "rechazado=si" >> "$GITHUB_OUTPUT"; fi
           exit $codigo
+      - name: Armar la lista
+        if: ${{ !cancelled() && steps.lectura.outcome != 'skipped' }}
+        run: node lista_3_horas/armar.js
       - name: Apagar el horario si FM rechazó el ingreso
         if: ${{ failure() && steps.lectura.outputs.rechazado == 'si' }}
         env:
