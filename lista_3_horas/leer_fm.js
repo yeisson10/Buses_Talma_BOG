@@ -136,6 +136,14 @@ async function pasajeros(v) {
   return hasta(async () => { const a = await leerPax(); await espera(400); const b = await leerPax(); return a && JSON.stringify(a) === JSON.stringify(b) ? b : null; }, `cifras de ${v.vuelo}`);
 }
 
+// Si FM se queda atascado en una pantalla, se vuelve a abrir. Nunca se repite el ingreso: si pide clave otra vez, se para.
+async function reabrir() {
+  await cdp('Page.navigate', { url: 'about:blank' });
+  await cdp('Page.navigate', { url: inicioFM });
+  const como = await hasta(() => ver(() => document.getElementById('passwordInput') ? 'clave' : document.getElementById('applicationsLink') ? 'fm' : null), 'volver a abrir FM', 45000);
+  if (como === 'clave') throw new Error('La ventana ya no está en FM: pidió la clave otra vez.');
+  await espera(LOCAL ? 0 : 2000);
+}
 async function llenar(id, valor, obligatorio = true) {
   const ok = await ver(id => { const e = document.getElementById(id); if (!e) return false; e.focus(); e.select(); return document.activeElement === e; }, id);
   if (!ok) { if (obligatorio) throw new Error('no encontré el campo ' + id); return; }
@@ -147,6 +155,7 @@ const tapar = t => [FM_CLAVE, FM_USUARIO, FM_ORGANIZACION, FM_OFICINA].filter(Bo
 const motivo = async () => tapar((await ver(() => document.body.innerText.split('\n').map(x => x.trim())
   .filter(x => x.length > 12 && /invalid|incorrect|expired|lock|denied|block|verif|one.?time|captcha|robot|failed|error|not authori|must be changed/i.test(x)).slice(0, 4).join(' / '))) || 'sin mensaje en la página');
 
+let inicioFM = cfg.url;
 let paso = 'abrir FM', bien = false, enviada = false;
 const vuelos = [], avisos = [];
 const inicio = Date.now(), sinTiempo = () => Date.now() - inicio > cfg.max_minutos * 60e3;
@@ -170,12 +179,17 @@ try {
   catch { throw new Error('no entró: ' + await motivo()); }
   console.log('Ingreso a FM: correcto');
   paso = 'buscar vuelos';
+  if (LOCAL) inicioFM = await ver(() => location.href.split('#')[0]);
   await espera(LOCAL ? 0 : 2000);
   let seguidos = 0;                                   // fallos seguidos: si FM deja de responder, se para
   let faltan = pedidos;
-  leer: for (const atras of [0, 1]) {                 // la fecha del vuelo y, si no está, el día anterior
+  const fallidos = new Set();
+  const falla = async (e, vs) => { if (grave(e) || ++seguidos >= 3) throw e; vs.forEach(v => fallidos.add(clave(v))); await reabrir(); };
+  // Primero la fecha del vuelo; luego se repiten los que fallaron; al final, el día anterior.
+  leer: for (const [atras, repetir] of [[0, false], [0, true], [1, false]]) {
     const grupos = new Map();
     for (const v of faltan) {
+      if (repetir && !fallidos.has(clave(v))) continue;
       if (atras && Number(v.hora.slice(11, 13)) >= 16) continue;
       const [o, de] = v.sentido === 'salida' ? [cfg.base, v.ciudad] : [v.ciudad, cfg.base];
       const f = fechaFM(minutos(v.hora) - atras * 1440), k = [f, o, de].join('|');
@@ -185,7 +199,7 @@ try {
       if (sinTiempo()) { avisos.push(`Se acabó el tiempo (${cfg.max_minutos} min).`); break leer; }
       const [fecha, o, de] = k.split('|');
       let r; try { r = await buscar(fecha, o, de); seguidos = 0; }
-      catch (e) { if (grave(e) || ++seguidos >= 3) throw e; avisos.push(`${o}-${de}: ${e.message}`); continue; }
+      catch (e) { console.log(`REINTENTO ${o}-${de}: ${e.message}`); await falla(e, deRuta); continue; }
       let abierto = false;
       for (const v of deRuta) {
         const f = r.lista.find(x => esEse(v, x)); if (!f) continue;
@@ -194,7 +208,7 @@ try {
           abierto = true;
           const p = await pasajeros(f); seguidos = 0;
           vuelos.push({ sentido: v.sentido, vuelo: v.vuelo, hora: v.hora, reservados: p.Booked, aceptados: p.Accepted });
-        } catch (e) { if (grave(e) || ++seguidos >= 3) throw e; avisos.push(`${v.vuelo}: ${e.message}`); }
+        } catch (e) { console.log(`REINTENTO ${v.vuelo}: ${e.message}`); await falla(e, deRuta.slice(deRuta.indexOf(v))); break; }
         await espera(LOCAL ? 0 : 500);
       }
     }
