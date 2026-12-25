@@ -8,6 +8,8 @@ on:
 permissions:
   contents: read
   actions: write          # solo para apagar este horario si FM rechaza el ingreso
+  pages: write            # publicar la página
+  id-token: write         # lo exige GitHub para publicar
 
 concurrency:
   group: pasajeros-fm        # nunca dos ingresos a la vez
@@ -16,6 +18,9 @@ jobs:
   leer:
     runs-on: ubuntu-latest
     timeout-minutes: 14
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -36,8 +41,17 @@ jobs:
           if [ "$codigo" = 2 ]; then echo "rechazado=si" >> "$GITHUB_OUTPUT"; fi
           exit $codigo
       - name: Armar la lista
+        id: lista
         if: ${{ !cancelled() && steps.lectura.outcome != 'skipped' }}
-        run: node lista_3_horas/armar.js
+        run: node lista_3_horas/armar.js && mkdir -p _site && cp lista_3_horas/LISTA_3_HORAS.html _site/index.html
+      - name: Preparar la página
+        id: pagina
+        if: ${{ !cancelled() && steps.lista.outcome == 'success' }}
+        uses: actions/upload-pages-artifact@v5
+      - name: Publicar la página
+        id: publicar
+        if: ${{ !cancelled() && steps.pagina.outcome == 'success' }}
+        uses: actions/deploy-pages@v5
       - name: Apagar el horario si FM rechazó el ingreso
         if: ${{ failure() && steps.lectura.outputs.rechazado == 'si' }}
         env:

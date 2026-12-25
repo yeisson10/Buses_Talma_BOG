@@ -7,4 +7,6 @@ Planeación de buses para vuelos en posición remota, aeropuerto El Dorado (BOG)
 - `lista_3_horas/armar.js`: calcula los buses (uno por cada 50 pasajeros) y arma la lista.
 - `.github/workflows/pasajeros_fm.yml`: hace todo cada 15 minutos. Si FM rechaza el ingreso, el horario se apaga.
 
+Página: https://yeisson10.github.io/Buses_Talma_BOG/
+
 Los usuarios y claves se guardan en los secretos del repositorio, nunca en los archivos.

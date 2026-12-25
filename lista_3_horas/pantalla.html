@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Buses para posiciones remotas</title>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Buses para posiciones remotas</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#e6edf5;color:#333;font:16px/1.4 "Segoe UI",Arial,sans-serif}
 header{background:#00276c;color:#fff;padding:18px 28px;display:flex;flex-wrap:wrap;gap:8px 40px;align-items:center}
@@ -35,8 +35,9 @@ id('definir').innerHTML = P.length ? `<h2>Sin posición todavía<small>${vuelos(
 id('pie').innerHTML = `<p>Un bus por cada 50 pasajeros. Se cuentan los reservados; si la llegada ya despegó, los aceptados.</p><p>No usan bus: ${vuelos(C.length)} en contacto${N.length ? ` y ${N.length} nacionales en la 79 o la 80 (${N.map(f => esc(f.vuelo)).join(', ')})` : ''}.</p>`;
 function vigencia() {
   const min = Math.round((Date.now() - Date.parse(D.ahora + ':00-05:00')) / 6e4);
-  id('aviso').innerHTML = min > 30 ? `<div class="alerta">Estos datos son de las ${h(D.ahora)} del ${dia(D.ahora)}. No están al día.</div>` : '';
+  id('aviso').innerHTML = min > 40 ? `<div class="alerta">Estos datos son de las ${h(D.ahora)} del ${dia(D.ahora)}. No están al día.</div>` : '';
   if (Date.parse(D.ahora) - Date.parse(D.cio_leido) > 30 * 6e4) id('aviso').innerHTML += `<div class="alerta">El CIO no se actualiza desde las ${h(D.cio_leido)}. Las posiciones pueden haber cambiado.</div>`;
 }
 vigencia(); setInterval(vigencia, 60000);
+if (location.protocol === 'https:') setInterval(() => { if (navigator.onLine) location.reload(); }, 120000);   // trae la lista nueva sola
 </script></body></html>
