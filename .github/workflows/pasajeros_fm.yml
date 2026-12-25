@@ -4,10 +4,15 @@ on:
   schedule:
     - cron: "2,17,32,47 * * * *"   # cada 15 minutos
   workflow_dispatch:      # lo activa el Despertador FM; también a mano
+    inputs:
+      reintentar:
+        description: Volver a probar los usuarios detenidos
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-  actions: write          # solo para apagar este horario si FM rechaza el ingreso
+  actions: write          # solo para apagar este horario si ningún usuario puede entrar
   pages: write            # publicar la página
   id-token: write         # lo exige GitHub para publicar
 
@@ -29,17 +34,18 @@ jobs:
       - name: Traer los vuelos de TugLog
         env:
           TUGLOG_CONEXION: ${{ secrets.TUGLOG_CONEXION }}
+          PAGINA: https://yeisson10.github.io/Buses_Talma_BOG/   # de aquí se recuerda lo ya leído
         run: node lista_3_horas/traer_vuelos.js && node lista_3_horas/preparar.js
       - name: Leer pasajeros en FM
         id: lectura
         env:
           FM_USUARIO: ${{ secrets.FM_USUARIO }}
           FM_CLAVE: ${{ secrets.FM_CLAVE }}
+          FM_USUARIO_2: ${{ secrets.FM_USUARIO_2 }}   # opcional: si está, los dos se reparten los vuelos
+          FM_CLAVE_2: ${{ secrets.FM_CLAVE_2 }}
           FM_ORGANIZACION: AV
-        run: |
-          codigo=0; node lista_3_horas/leer_fm.js || codigo=$?
-          if [ "$codigo" = 2 ]; then echo "rechazado=si" >> "$GITHUB_OUTPUT"; fi
-          exit $codigo
+          REINTENTAR: ${{ inputs.reintentar }}
+        run: node lista_3_horas/leer_todos.js
       - name: Armar la lista
         id: lista
         if: ${{ !cancelled() && steps.lectura.outcome != 'skipped' }}
@@ -52,10 +58,10 @@ jobs:
         id: publicar
         if: ${{ !cancelled() && steps.pagina.outcome == 'success' }}
         uses: actions/deploy-pages@v5
-      - name: Apagar el horario si FM rechazó el ingreso
+      - name: Apagar el horario si ningún usuario de FM pudo entrar
         if: ${{ failure() && steps.lectura.outputs.rechazado == 'si' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh workflow disable pasajeros_fm.yml --repo "$GITHUB_REPOSITORY"
-          echo "Horario apagado para no bloquear el usuario de FM."
+          echo "Horario apagado para no bloquear los usuarios de FM."

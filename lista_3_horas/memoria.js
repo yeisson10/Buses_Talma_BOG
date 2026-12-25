@@ -1,0 +1,61 @@
+// Lo que la página recuerda entre corridas: los pasajeros ya leídos y el estado de cada usuario de FM.
+// La memoria es la propia página publicada: solo tiene vuelos y cantidades.
+import { clave } from './regla.js';
+const min = t => Date.parse(t + 'Z') / 6e4;
+export const MEMORIA = { vence: 240, cambio_hora: 360, urgente: 60, repetir_lejano: 40, viejo_urgente: 35, viejo_lejano: 75, fallas: 3 };
+export const EN_VUELO = ['DEP', 'ON', 'IN', 'ARR'];
+const HORA = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/, entero = n => Number.isInteger(n) && n >= 0 && n < 1000;
+
+/** Saca de la página publicada lo que se había leído. Si no se entiende, no hay memoria. */
+export function leerPagina(html) {
+  const vacia = { vuelos: [], usuarios: [] };
+  try {
+    const d = JSON.parse(html.match(/^const D = (\{.*\});?\s*$/m)[1]);
+    return {
+      vuelos: d.filas.filter(f => entero(f.reservados) && entero(f.aceptados) && HORA.test(f.leido ?? d.fm_leido ?? ''))
+        .map(f => ({ sentido: f.sentido, vuelo: f.vuelo, hora: f.hora, reservados: f.reservados, aceptados: f.aceptados, leido: f.leido ?? d.fm_leido, cerrado: f.cerrado === true })),
+      usuarios: (Array.isArray(d.usuarios_fm) ? d.usuarios_fm : []).map(u => ({ fallas: entero(u.fallas) ? u.fallas : 0, detenido: u.detenido === true })),
+    };
+  } catch { return vacia; }
+}
+/** La lectura anterior del mismo vuelo, aunque el CIO le haya cambiado la hora. */
+export function recordado(v, vuelos, ahora) {
+  return vuelos.filter(p => p.sentido === v.sentido && p.vuelo === v.vuelo && Math.abs(min(p.hora) - min(v.hora)) <= MEMORIA.cambio_hora && min(ahora) - min(p.leido) <= MEMORIA.vence)
+    .sort((a, b) => (a.leido < b.leido ? 1 : -1))[0] ?? null;
+}
+/** Minuto en que el vuelo empieza a ocupar buses. */
+export const necesita = v => min(v.hora) - (v.sentido === 'llegada' ? 5 : 50);
+/** Qué leer ahora, primero lo más próximo. Lo lejano se repite cada 40 minutos; lo que ya despegó con aceptados no se repite. */
+export function elegir(vuelos, anteriores, ahora) {
+  return vuelos.filter(v => {
+    const p = recordado(v, anteriores, ahora);
+    return !p || (!p.cerrado && (necesita(v) - min(ahora) <= MEMORIA.urgente || min(ahora) - min(p.leido) >= MEMORIA.repetir_lejano));
+  }).sort((a, b) => necesita(a) - necesita(b));
+}
+/** Una lectura por vuelo: la nueva si la hay; si no, la que se recordaba, con su hora. */
+export function unir(vuelos, nuevas, anteriores, ahora) {
+  const por = new Map(nuevas.map(x => [clave(x), x]));
+  return vuelos.flatMap(v => {
+    const n = por.get(clave(v));
+    if (n) return [{ ...n, cerrado: v.sentido === 'llegada' && EN_VUELO.includes(v.estado) && n.aceptados > 0 }];
+    const p = recordado(v, anteriores, ahora);
+    return p ? [{ ...p, hora: v.hora }] : [];
+  });
+}
+/** ¿Se debió leer de nuevo y no se pudo? */
+export function esViejo(v, p, ahora) {
+  if (!p?.leido || p.cerrado) return false;
+  return min(ahora) - min(p.leido) > (necesita(v) - min(ahora) <= MEMORIA.urgente ? MEMORIA.viejo_urgente : MEMORIA.viejo_lejano);
+}
+/** Estado del usuario después de su lectura. entro: pasó el ingreso. codigo 2: FM lo rechazó con mensaje; 3: no abrió y no dijo por qué. */
+export function siguiente(u, { codigo, entro }) {
+  if (entro) return { fallas: 0, detenido: false };
+  if (codigo === 2) return { fallas: u.fallas + 1, detenido: true };
+  if (codigo === 3) return { fallas: u.fallas + 1, detenido: u.fallas + 1 >= MEMORIA.fallas };
+  return u;
+}
+/** Reparte por ruta, para que dos usuarios no busquen lo mismo. */
+export function parte(vuelos, i, n) {
+  const rutas = [...new Set(vuelos.map(v => v.sentido + v.ciudad))];
+  return vuelos.filter(v => rutas.indexOf(v.sentido + v.ciudad) % n === i);
+}

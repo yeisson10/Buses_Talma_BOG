@@ -1,4 +1,5 @@
 // Reglas de la lista: qué vuelo usa bus, cuántos pasajeros se cuentan y cuántos buses son.
+import { esViejo } from './memoria.js';
 export const CUPO = 50;
 // 79 y 80 con vuelo nacional: en agosto 0 de 120 usaron bus. Si cambia, se deja la lista vacía.
 export const SIN_BUS_NACIONAL = ['79', '80'];
@@ -29,7 +30,8 @@ export function armarLista({ ahora, cio_leido, vuelos, vuelos_cerca = [] }, fm, 
   // cerca: recién llegados y hora 3 a 4. Cuentan para los buses a la vez, no salen en la lista de 3 horas.
   const filas = [...vuelos, ...vuelos_cerca.map(v => ({ ...v, cerca: true }))].map(v => {
     const p = por.get(clave(v)), n = pasajerosQueCuentan(v, p);
-    return { ...v, clase: clase(v, posiciones), reservados: p?.reservados ?? null, aceptados: p?.aceptados ?? null, pasajeros: n, buses: buses(n) };
+    const c = clase(v, posiciones), usa = c === 'remota' || c === 'por_definir';
+    return { ...v, clase: c, leido: p?.leido ?? null, cerrado: p?.cerrado ?? false, viejo: usa && n !== null && esViejo(v, p, ahora), reservados: p?.reservados ?? null, aceptados: p?.aceptados ?? null, pasajeros: n, buses: buses(n) };
   }).sort((a, b) => (a.hora < b.hora ? -1 : a.hora > b.hora ? 1 : 0));
   return { ahora, cio_leido, fm_leido: fm?.leido ?? null, filas };
 }

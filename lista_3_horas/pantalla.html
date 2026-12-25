@@ -57,6 +57,7 @@ main{flex:1;min-height:0;width:100%;max-width:none;padding:1.4vh 1.6vw;display:f
 }
 /* Celular angosto: dos franjas por fila y el botón del tema debajo del título */
 @media (max-width:374px){header{flex-wrap:wrap}.franjas{grid-template-columns:1fr 1fr}}
+.vj{color:var(--viejo);font-weight:700}:root{--viejo:#8a5a00}[data-tema=oscuro]{--viejo:#f2c14e}
 </style></head><body>
 <header><div><p class="sobre">Posiciones remotas · Avianca · BOG</p><h1 id="tit">Simultaneidad de buses</h1><p id="sub"></p></div><button id="tema" type="button"></button></header>
 <main><div id="aviso"></div><div id="resp" class="caja"></div><div class="franjas" id="fr"></div>
@@ -96,7 +97,7 @@ id('resp').innerHTML = '<div class="num" id="num"></div><div class="que" id="que
 function cuadricula(grupos, dudas) {
   const K = S.columnas, horas = K.map((c, i) => `<th class="q" style="overflow:visible">${/[03]0$/.test(h(c.hora)) && i < K.length - 1 ? h(c.hora) : ''}</th>`).join('');
   const cuerpo = grupos.map(([sentido, vs], g) => `<tr class="g"><th>${ic(sentido)}${sentido === 'llegada' ? 'Llegadas' : 'Salidas'}</th><th></th><th class="s dt">${sentido === 'llegada' ? 'Desde' : 'Hacia'}</th><th class="s dt">${ic('lugar')}Pos.</th><th class="s n dt">${ic('persona')}Pax</th>${g ? K.map(() => '<th></th>').join('') : horas}</tr>` + vs.map(v =>
-    `<tr><td>${v.sentido === 'llegada' && v.hora <= D.ahora ? 'llegó ' : ''}${h(v.hora)}</td><td class="vu">${esc(v.vuelo)}</td><td class="dt">${ciudad(v.ciudad)}</td><td class="po dt">${esc(v.posicion) || '–'}</td><td class="n dt">${v.pasajeros ?? 'Falta'}</td>${v.ocupa.map((n, i) => `<td class="q ${n ? (v.clase === 'remota' ? color(K[i].buses) : 'd') : ''}">${n || ''}</td>`).join('')}</tr>`).join('')).join('');
+    `<tr><td>${v.sentido === 'llegada' && v.hora <= D.ahora ? 'llegó ' : ''}${h(v.hora)}</td><td class="vu">${esc(v.vuelo)}</td><td class="dt">${ciudad(v.ciudad)}</td><td class="po dt">${esc(v.posicion) || '–'}</td><td class="n dt${v.viejo ? ' vj' : ''}">${v.pasajeros ?? 'Falta'}</td>${v.ocupa.map((n, i) => `<td class="q ${n ? (v.clase === 'remota' ? color(K[i].buses) : 'd') : ''}">${n || ''}</td>`).join('')}</tr>`).join('')).join('');
   const pie = (t, k, c) => `<tr class="to"><th colspan="2">${t}</th><th class="dt"></th><th class="dt"></th><th class="dt"></th>${K.map(x => `<td class="q ${c && x[k] ? color(x[k]) : ''}">${x[k]}</td>`).join('')}</tr>`;
   return `<div class="caja cuad"><table><colgroup><col class="kh"><col class="kv"><col class="kc dt"><col class="kp dt"><col class="kx dt">${K.map(() => '<col class="q">').join('')}</colgroup><tbody>${cuerpo}${pie('Buses confirmados', 'buses', true)}${dudas ? pie('Si todos van a remota', 'posibles') : ''}</tbody></table></div>`;
 }
@@ -135,22 +136,25 @@ function pintar() {
   }
   curva(tv);
 }
-const lista = (vs, definir) => `<div class="caja" style="overflow-x:auto"><table class="lista"><thead><tr><th>Hora</th><th>Vuelo</th><th>Ruta</th><th>Pos.</th><th class="n">Pax</th><th class="n">${definir ? 'Si es remota' : 'Buses'}</th></tr></thead><tbody>${vs.map(f => `<tr><td>${h(f.hora)}</td><td>${esc(f.vuelo)}</td><td>${f.sentido === 'salida' ? 'Sale a' : 'Llega de'} ${ciudad(f.ciudad)}</td><td><b>${esc(f.posicion) || '–'}</b></td><td class="n">${f.pasajeros ?? 'Falta'}</td><td class="n"><b>${f.buses ?? '–'}</b></td></tr>`).join('')}</tbody></table></div>`;
+const lista = (vs, definir) => `<div class="caja" style="overflow-x:auto"><table class="lista"><thead><tr><th>Hora</th><th>Vuelo</th><th>Ruta</th><th>Pos.</th><th class="n">Pax</th><th class="n">${definir ? 'Si es remota' : 'Buses'}</th></tr></thead><tbody>${vs.map(f => `<tr><td>${h(f.hora)}</td><td>${esc(f.vuelo)}</td><td>${f.sentido === 'salida' ? 'Sale a' : 'Llega de'} ${ciudad(f.ciudad)}</td><td><b>${esc(f.posicion) || '–'}</b></td><td class="n${f.viejo ? ' vj' : ''}">${f.pasajeros ?? 'Falta'}</td><td class="n"><b>${f.buses ?? '–'}</b></td></tr>`).join('')}</tbody></table></div>`;
 const R = filas('remota'), P = filas('por_definir'), C = filas('contacto'), N = filas('nacional_79_80');
 id('remotas').innerHTML = `<h2>En posición remota<small>${plural(R.length, 'vuelo', 'vuelos')}</small></h2>` + (R.length ? lista(R) : '<div class="caja">Ninguno en las próximas 4 horas.</div>');
 id('definir').innerHTML = P.length ? `<h2>Sin posición todavía<small>${plural(P.length, 'vuelo', 'vuelos')}</small></h2>` + lista(P, true) : '';
 id('pie').innerHTML = `<p>Un bus por cada 50 pasajeros reservados; si la llegada ya despegó, aceptados.</p><p>Llegadas: el bus se cuenta desde 5 minutos antes hasta 25 después. Salidas: desde 50 minutos antes, 25 minutos por bus, y cada uno sale 5 minutos después del anterior.</p><p>No usan bus: ${plural(C.length, 'vuelo', 'vuelos')} en contacto${N.length ? ` y ${plural(N.length, 'nacional', 'nacionales')} en la 79 o la 80` : ''}.</p>`;
+const VIEJOS = D.filas.filter(f => f.viejo);
 function vigencia() {
   const min = Math.round((Date.now() - Date.parse(D.ahora + ':00-05:00')) / 6e4);
   const av = (min > 40 ? `<div class="alerta">No está al día: estos datos son de las ${h(D.ahora)} del ${dia(D.ahora)}.</div>` : '')
-    + (Date.parse(D.ahora) - Date.parse(D.cio_leido) > 30 * 6e4 ? `<div class="alerta">El CIO no se actualiza desde las ${h(D.cio_leido)}. Las posiciones pueden haber cambiado.</div>` : '');
+    + (Date.parse(D.ahora) - Date.parse(D.cio_leido) > 30 * 6e4 ? `<div class="alerta">El CIO no se actualiza desde las ${h(D.cio_leido)}. Las posiciones pueden haber cambiado.</div>` : '')
+    + (VIEJOS.length ? `<div class="alerta">FM no respondió para ${plural(VIEJOS.length, 'vuelo', 'vuelos')}. Sus pasajeros, en amarillo, se leyeron desde las ${h(VIEJOS.map(f => f.leido).sort()[0])}.</div>` : '');
   if (id('aviso').innerHTML !== av) { id('aviso').innerHTML = av; pintar(); }
 }
 id('nd').value = disp ?? '';
-id('nd').addEventListener('input', e => { const v = e.target.value.trim(); disp = /^\d{1,3}$/.test(v) ? Number(v) : null; guardar('buses_disponibles', disp); pintar(); });
+let tecla = 0;
+id('nd').addEventListener('input', e => { tecla = Date.now(); const v = e.target.value.trim(); disp = /^\d{1,3}$/.test(v) ? Number(v) : null; guardar('buses_disponibles', disp); pintar(); });
 const rotulo = () => { id('tema').innerHTML = ic(tema) + 'Tema: ' + tema; };
 id('tema').addEventListener('click', () => { tema = { 'automático': 'claro', claro: 'oscuro', oscuro: 'automático' }[tema]; guardar('tema', tema === 'automático' ? null : tema); ponerTema(); rotulo(); });
 oscuro.addEventListener('change', ponerTema);
 rotulo(); pintar(); vigencia(); setInterval(vigencia, 60000); addEventListener('resize', pintar);
-if (location.protocol === 'https:') setInterval(() => { if (navigator.onLine && document.activeElement !== id('nd')) location.reload(); }, 120000);   // trae los datos nuevos sola
+if (location.protocol === 'https:') setInterval(() => { if (navigator.onLine && Date.now() - tecla > 60000) location.reload(); }, 120000);   // trae los datos nuevos sola
 </script></body></html>

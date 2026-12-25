@@ -157,7 +157,8 @@ const tapar = t => [FM_CLAVE, FM_USUARIO, FM_ORGANIZACION, FM_OFICINA].filter(Bo
 const motivo = async () => tapar((await ver(() => document.body.innerText.split('\n').map(x => x.trim())
   .filter(x => x.length > 12 && /invalid|incorrect|expired|lock|denied|block|verif|one.?time|captcha|robot|failed|error|not authori|must be changed/i.test(x)).slice(0, 4).join(' / '))) || 'sin mensaje en la página');
 
-let paso = 'abrir FM', bien = false, enviada = false;
+const ahoraBogota = () => new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 16);
+let paso = 'abrir FM', mudo = false, bien = false, enviada = false;
 const vuelos = [], avisos = [];
 const inicio = Date.now(), sinTiempo = () => Date.now() - inicio > cfg.max_minutos * 60e3;
 const grave = e => /cerró|ya no está/.test(e.message);
@@ -177,14 +178,14 @@ try {
   const b = await ver(() => { const r = document.getElementById('logi_confirmButton').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
   for (const type of ['mousePressed', 'mouseReleased']) await cdp('Input.dispatchMouseEvent', { type, ...b, button: 'left', clickCount: 1 });
   try { await hasta(() => ver(h => location.host === h && !!document.getElementById('applicationsLink'), new URL(cfg.url).host), 'entrada a FM', 60000); }
-  catch { throw new Error('no entró: ' + await motivo()); }
+  catch { const m = await motivo(); mudo = m === 'sin mensaje en la página'; throw new Error('no entró: ' + m); }
   console.log('Ingreso a FM: correcto');
   paso = 'buscar vuelos';
   await espera(LOCAL ? 0 : 2000);
   let seguidos = 0;                                   // fallos seguidos: si FM deja de responder, se para
   let faltan = pedidos;
   const fallidos = new Set();
-  const falla = async (e, vs) => { if (grave(e) || ++seguidos >= 3) throw e; vs.forEach(v => fallidos.add(clave(v))); await cerrar(); };
+  const falla = async (e, vs) => { if (grave(e) || ++seguidos >= 3) throw e; vs.forEach(v => fallidos.add(clave(v))); try { await cerrar(); } catch { await espera(LOCAL ? 300 : 5000); await cerrar(); } };
   // Primero la fecha del vuelo; luego se repiten los que fallaron; al final, el día anterior.
   leer: for (const [atras, repetir] of [[0, false], [0, true], [1, false]]) {
     const grupos = new Map();
@@ -205,7 +206,7 @@ try {
         try {
           await hasta(() => ver(id => !!document.getElementById(id)?.getBoundingClientRect().width, f.id), 'volver a la lista');
           const p = await pasajeros(f); seguidos = 0;
-          vuelos.push({ sentido: v.sentido, vuelo: v.vuelo, hora: v.hora, reservados: p.Booked, aceptados: p.Accepted });
+          vuelos.push({ sentido: v.sentido, vuelo: v.vuelo, hora: v.hora, reservados: p.Booked, aceptados: p.Accepted, leido: ahoraBogota() });
           await cerrar();
         } catch (e) { console.log(`REINTENTO ${v.vuelo}: ${e.message}`); await falla(e, deRuta.slice(deRuta.indexOf(v))); break; }
         await espera(LOCAL ? 0 : 500);
@@ -223,11 +224,11 @@ finally {
   try { rmSync(perfil, { recursive: true, force: true, maxRetries: 8, retryDelay: 400 }); } catch {}
 }
 if (vuelos.length) {                                  // si no se leyó nada, no se pisa el archivo anterior
-  writeFileSync(SALIDA, JSON.stringify({ leido: new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 16), completo: bien && !avisos.length, avisos, vuelos }, null, 1));
+  writeFileSync(SALIDA, JSON.stringify({ leido: ahoraBogota(), completo: bien && !avisos.length, avisos, vuelos }, null, 1));
 }
 for (const v of vuelos) console.log(`PASAJEROS|${clave(v)}|${v.reservados}|${v.aceptados}`);
 if (process.env.GITHUB_ACTIONS && vuelos.length) console.log("::notice title=Pasajeros::" + vuelos.map(v => `${clave(v)}|${v.reservados}|${v.aceptados}`).join(";"));
 for (const a of new Set(avisos)) console.log('AVISO:', a);
 console.log(`RESULTADO: ${vuelos.length} de ${pedidos.length} vuelos con pasajeros, en ${Math.round((Date.now() - inicio) / 1000)} s. ${bien ? 'Terminó bien.' : 'NO terminó bien.'}`);
-// 2 = se envió la clave y FM no dejó entrar: hay que apagar el horario para no bloquear el usuario.
-process.exit(bien ? 0 : enviada && paso === 'ingresar' ? 2 : 1);
+// 2 = FM rechazó el ingreso con un mensaje. 3 = se envió la clave, FM no abrió y no dijo por qué (lento o caído).
+process.exit(bien ? 0 : enviada && paso === 'ingresar' ? (mudo ? 3 : 2) : 1);
