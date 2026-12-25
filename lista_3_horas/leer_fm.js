@@ -136,13 +136,14 @@ async function pasajeros(v) {
   return hasta(async () => { const a = await leerPax(); await espera(400); const b = await leerPax(); return a && JSON.stringify(a) === JSON.stringify(b) ? b : null; }, `cifras de ${v.vuelo}`);
 }
 
-// Si FM se queda atascado en una pantalla, se vuelve a abrir. Nunca se repite el ingreso: si pide clave otra vez, se para.
-async function reabrir() {
-  await cdp('Page.navigate', { url: 'about:blank' });
-  await cdp('Page.navigate', { url: inicioFM });
-  const como = await hasta(() => ver(() => document.getElementById('passwordInput') ? 'clave' : document.getElementById('applicationsLink') ? 'fm' : null), 'volver a abrir FM', 45000);
-  if (como === 'clave') throw new Error('La ventana ya no está en FM: pidió la clave otra vez.');
-  await espera(LOCAL ? 0 : 2000);
+// Cierra la vista de cada vuelo abierto con su X. No guarda ni cambia nada; FM vuelve a la lista.
+async function cerrar() {
+  for (let i = 0; i < 12; i++) {
+    const id = await ver(() => document.querySelector('[id^="flightTopDetails_close_"]')?.id); if (!id) break;
+    await pulsar(await hasta(() => centro(id), 'cerrar el vuelo', 8000));
+    await hasta(() => ver(id => !document.getElementById(id), id), 'cerrar el vuelo', 8000);
+  }
+  if (await ver(() => !location.hash.startsWith('#SEARCH'))) await menu('menuBuscar');
 }
 async function llenar(id, valor, obligatorio = true) {
   const ok = await ver(id => { const e = document.getElementById(id); if (!e) return false; e.focus(); e.select(); return document.activeElement === e; }, id);
@@ -155,7 +156,6 @@ const tapar = t => [FM_CLAVE, FM_USUARIO, FM_ORGANIZACION, FM_OFICINA].filter(Bo
 const motivo = async () => tapar((await ver(() => document.body.innerText.split('\n').map(x => x.trim())
   .filter(x => x.length > 12 && /invalid|incorrect|expired|lock|denied|block|verif|one.?time|captcha|robot|failed|error|not authori|must be changed/i.test(x)).slice(0, 4).join(' / '))) || 'sin mensaje en la página');
 
-let inicioFM = cfg.url;
 let paso = 'abrir FM', bien = false, enviada = false;
 const vuelos = [], avisos = [];
 const inicio = Date.now(), sinTiempo = () => Date.now() - inicio > cfg.max_minutos * 60e3;
@@ -179,12 +179,11 @@ try {
   catch { throw new Error('no entró: ' + await motivo()); }
   console.log('Ingreso a FM: correcto');
   paso = 'buscar vuelos';
-  if (LOCAL) inicioFM = await ver(() => location.href.split('#')[0]);
   await espera(LOCAL ? 0 : 2000);
   let seguidos = 0;                                   // fallos seguidos: si FM deja de responder, se para
   let faltan = pedidos;
   const fallidos = new Set();
-  const falla = async (e, vs) => { if (grave(e) || ++seguidos >= 3) throw e; vs.forEach(v => fallidos.add(clave(v))); await reabrir(); };
+  const falla = async (e, vs) => { if (grave(e) || ++seguidos >= 3) throw e; vs.forEach(v => fallidos.add(clave(v))); await cerrar(); };
   // Primero la fecha del vuelo; luego se repiten los que fallaron; al final, el día anterior.
   leer: for (const [atras, repetir] of [[0, false], [0, true], [1, false]]) {
     const grupos = new Map();
@@ -200,14 +199,13 @@ try {
       const [fecha, o, de] = k.split('|');
       let r; try { r = await buscar(fecha, o, de); seguidos = 0; }
       catch (e) { console.log(`REINTENTO ${o}-${de}: ${e.message}`); await falla(e, deRuta); continue; }
-      let abierto = false;
       for (const v of deRuta) {
         const f = r.lista.find(x => esEse(v, x)); if (!f) continue;
         try {
-          if (abierto) { await menu('menuBuscar'); await hasta(() => ver(id => !!document.getElementById(id)?.getBoundingClientRect().width, f.id), 'volver a la lista'); }
-          abierto = true;
+          await hasta(() => ver(id => !!document.getElementById(id)?.getBoundingClientRect().width, f.id), 'volver a la lista');
           const p = await pasajeros(f); seguidos = 0;
           vuelos.push({ sentido: v.sentido, vuelo: v.vuelo, hora: v.hora, reservados: p.Booked, aceptados: p.Accepted });
+          await cerrar();
         } catch (e) { console.log(`REINTENTO ${v.vuelo}: ${e.message}`); await falla(e, deRuta.slice(deRuta.indexOf(v))); break; }
         await espera(LOCAL ? 0 : 500);
       }
