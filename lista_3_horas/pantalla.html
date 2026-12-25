@@ -6,7 +6,13 @@
 const temaGuardado = () => { try { return localStorage.getItem('tema'); } catch { return null; } };
 const oscuro = matchMedia('(prefers-color-scheme: dark)');
 let tema = ['claro', 'oscuro'].includes(temaGuardado()) ? temaGuardado() : 'automático';
-const ponerTema = () => { document.documentElement.dataset.tema = tema === 'automático' ? (oscuro.matches ? 'oscuro' : 'claro') : tema; };
+// Icono de la pestaña: un bus de frente, azul en claro y celeste en oscuro. Cambia con el tema.
+const icono = document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'icon', type: 'image/svg+xml' }));
+const bus = color => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220"><path fill="${color}" fill-rule="evenodd" d="M56 6h108q38 0 39 38l4 128q0 14-14 14v14q0 12-12 12h-10q-12 0-12-12v-14H61v14q0 12-12 12H39q-12 0-12-12v-14q-14 0-14-14l4-128Q18 6 56 6zM84 16q-8 0-8 8v4q0 8 8 8h52q8 0 8-8v-4q0-8-8-8zM40 46q-9 0-9 9l-3 58q0 9 9 9h146q9 0 9-9l-3-58q0-9-9-9zM42 139a14 14 0 1 0 .1 0zM178 139a14 14 0 1 0 .1 0z"/></svg>`;
+const ponerTema = () => {
+  const t = document.documentElement.dataset.tema = tema === 'automático' ? (oscuro.matches ? 'oscuro' : 'claro') : tema;
+  icono.href = 'data:image/svg+xml,' + encodeURIComponent(t === 'oscuro' ? bus('#a9c8ff') : bus('#00276c'));
+};
 ponerTema();
 </script>
 <style>
