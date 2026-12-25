@@ -18,6 +18,7 @@ ponerTema();
 <style>
 :root{--fondo:#e6edf5;--caja:#fff;--texto:#1d2a3d;--suave:#4a5970;--marca:#00276c;--borde:#cfdae8;--celda:#e9eff6;--uso:#5f87bd;--uso-t:#fff;--raya:#b9c9de;--v:#5fae6e;--v-t:#0b2a12;--a:#f0bd27;--a-t:#352700;--r:#cc2b2b;--r-t:#fff;--r-letra:#b32020;--v-letra:#23702f;color-scheme:light}
 :root[data-tema=oscuro]{--fondo:#0b1424;--caja:#142139;--texto:#e9eff8;--suave:#aebdd3;--marca:#a9c8ff;--borde:#2a3b58;--celda:#1e2d49;--uso:#4f7fc4;--uso-t:#fff;--raya:#41577c;--v:#4fa261;--v-t:#04160a;--a:#e6b325;--a-t:#2a1f00;--r:#d53a3a;--r-t:#fff;--r-letra:#ff8f8f;--v-letra:#86d796;color-scheme:dark}
+.ic{width:1.05em;height:1.05em;vertical-align:-.16em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-right:.3em}
 *{box-sizing:border-box}body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.4 "Segoe UI",system-ui,Arial,sans-serif;font-variant-numeric:tabular-nums}
 header{background:#00276c;color:#fff;padding:14px 20px;display:flex;align-items:center;gap:16px}[data-tema=oscuro] header{background:#071a40}
 h1{margin:0;font-size:20px;font-weight:600}header p{margin:2px 0 0;font-size:14px;color:#d5e0f3}header .sobre{margin:0;font-weight:600;color:#a8dc7a}
@@ -29,10 +30,11 @@ main{padding:14px;display:grid;gap:14px;max-width:1180px;margin:0 auto}main>*,se
 .estado{font-size:24px;font-weight:700}.estado.r{color:var(--r-letra)}.estado.v{color:var(--v-letra)}
 .disp{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--suave)}.disp input{width:74px;font:700 22px "Segoe UI",Arial;text-align:center;padding:5px;border:1px solid var(--suave);border-radius:6px;background:var(--fondo);color:var(--texto)}
 .franjas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fr{background:var(--caja);border-radius:8px;border-top:5px solid var(--uso);padding:8px 10px}.fr p{margin:0;font-size:13px;color:var(--suave);white-space:nowrap}.fr b{display:block;font-size:30px;line-height:1.15;color:var(--marca)}
+.fr{position:relative}.fr>.ic{position:absolute;right:.5em;top:50%;transform:translateY(-50%);margin:0;font-size:1.15em}.fr.v>.ic{color:var(--v-letra)}.fr.a>.ic{color:var(--a)}.fr.r>.ic{color:var(--r-letra)}
 .fr.v{border-color:var(--v)}.fr.a{border-color:var(--a)}.fr.r{border-color:var(--r)}.fr.r b{color:var(--r-letra)}
 #cu{display:flex;flex-direction:column;gap:12px}.cuad{overflow-x:auto}
 .cuad table{border-collapse:separate;border-spacing:2px;table-layout:fixed;width:1px;--l:22px;--f:12px}.cuad th,.cuad td{padding:0;height:var(--l);line-height:var(--l);font-size:var(--f);font-weight:400;text-align:left;white-space:nowrap;overflow:hidden}
-.cuad col.q{width:var(--l)}.cuad .kh{width:calc(var(--f)*5.6)}.cuad .kv{width:calc(var(--f)*4.3)}.cuad .kc{width:calc(var(--f)*8.2)}.cuad .kp{width:calc(var(--f)*2.9)}.cuad .kx{width:calc(var(--f)*3.1)}
+.cuad col.q{width:var(--l)}.cuad .kh{width:calc(var(--f)*5.6)}.cuad .kv{width:calc(var(--f)*4.3)}.cuad .kc{width:calc(var(--f)*8.2)}.cuad .kp{width:calc(var(--f)*3.9)}.cuad .kx{width:calc(var(--f)*3.9)}
 .cuad td.q{border-radius:3px;background:var(--celda);text-align:center;font-weight:600;font-size:calc(var(--l)*.6);color:var(--suave)}
 .cuad td.o{background:var(--uso);color:var(--uso-t)}.cuad td.v{background:var(--v);color:var(--v-t)}.cuad td.a{background:var(--a);color:var(--a-t)}.cuad td.r{background:var(--r);color:var(--r-t)}.cuad td.d{background:repeating-linear-gradient(45deg,var(--raya) 0 3px,var(--celda) 3px 6px);color:var(--texto)}
 .cuad .g th{font-weight:600;color:var(--marca);overflow:visible}.cuad .g .s{color:var(--suave);font-weight:400}.cuad .vu,.cuad .po{font-weight:600}.cuad .po{color:var(--marca)}.cuad .n{text-align:right;padding-right:6px}.cuad .to th{font-weight:700}
@@ -48,11 +50,13 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column}
 header{padding:1.1vh 1.6vw;flex:none}h1{font-size:2.8vh;line-height:1.2}header p{font-size:1.9vh;margin:0}#tema{font-size:1.7vh;padding:.8vh 1vw}
 main{flex:1;min-height:0;width:100%;max-width:none;padding:1.4vh 1.6vw;display:flex;flex-direction:column;gap:1.4vh}#remotas,#definir,footer,.solo-cel{display:none}
 .alerta{font-size:2vh;padding:.7vh 1vw}.caja{padding:1.2vh 1.2vw}
-#resp{flex-wrap:nowrap;gap:0 1.6vw}.num{font-size:9vh}.que{font-size:3vh;flex:1}.que small{font-size:1.9vh}.estado{font-size:4.4vh;white-space:nowrap}.disp{font-size:1.9vh}.disp input{font-size:3.2vh;width:9vh}
+.fr>.ic{font-size:2.1vh}#resp{flex-wrap:nowrap;gap:0 1.6vw}.num{font-size:9vh}.que{font-size:3vh;flex:1}.que small{font-size:1.9vh}.estado{font-size:4.4vh;white-space:nowrap}.disp{font-size:1.9vh}.disp input{font-size:3.2vh;width:9vh}
 .franjas{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.7vw}.fr{padding:.7vh .8vw}.fr p{font-size:1.75vh}.fr b{font-size:4.6vh;line-height:1.1}
 #graf{flex:1;min-height:0;display:flex;gap:1vw}#zona{flex:1;min-width:0;display:flex;flex-direction:column}#cu{flex:1;min-height:0;flex-direction:row;gap:1vw}.cuad{flex:1;overflow:hidden}.ley{font-size:1.65vh;margin:.8vh 0 0}
 #cv{flex:0 0 27%;display:flex;flex-direction:column}#cv svg{flex:1;min-height:0}.dos #cv{display:none}#cv h2{font-size:2vh}
 }
+/* Celular angosto: dos franjas por fila y el botón del tema debajo del título */
+@media (max-width:374px){header{flex-wrap:wrap}.franjas{grid-template-columns:1fr 1fr}}
 </style></head><body>
 <header><div><p class="sobre">Posiciones remotas · Avianca · BOG</p><h1 id="tit">Simultaneidad de buses</h1><p id="sub"></p></div><button id="tema" type="button"></button></header>
 <main><div id="aviso"></div><div id="resp" class="caja"></div><div class="franjas" id="fr"></div>
@@ -63,6 +67,20 @@ const D = /*DATOS*/null;
 const S = D.sim, id = x => document.getElementById(x), h = t => t.slice(11, 16), dia = t => t.slice(8, 10) + '/' + t.slice(5, 7);
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 const CIUDAD = Object.fromEntries(`ADZ San Andrés|APO Carepa|AUC Arauca|AXM Armenia|BAQ Barranquilla|BGA Bucaramanga|CLO Cali|CTG Cartagena|CUC Cúcuta|CZU Corozal|EJA Barrancabermeja|EYP Yopal|FLA Florencia|IBE Ibagué|IPI Ipiales|LET Leticia|MDE Medellín|MTR Montería|MZL Manizales|NVA Neiva|PEI Pereira|PPN Popayán|PSO Pasto|PUU Puerto Asís|RCH Riohacha|SMR Santa Marta|TCO Tumaco|UIB Quibdó|VUP Valledupar|VVC Villavicencio|AEP Buenos Aires|EZE Buenos Aires|ASU Asunción|AUA Aruba|BCN Barcelona|BOS Boston|CCS Caracas|CDG París|CUN Cancún|CUR Curazao|CUZ Cusco|DFW Dallas|EWR Newark|FLL Fort Lauderdale|GIG Río de Janeiro|GRU São Paulo|GUA Guatemala|GYE Guayaquil|HAV La Habana|IAD Washington|JFK Nueva York|LAX Los Ángeles|LHR Londres|LIM Lima|LPB La Paz|MAD Madrid|MCO Orlando|MEX México|MIA Miami|MVD Montevideo|ORD Chicago|PTY Panamá|PUJ Punta Cana|SAL San Salvador|SCL Santiago|SDQ Santo Domingo|SJO San José|SJU San Juan|TPA Tampa|UIO Quito|VVI Santa Cruz|YUL Montreal|YYZ Toronto`.split('|').map(x => [x.slice(0, 3), x.slice(4)]));
+// Íconos de línea (Lucide, licencia ISC). Acompañan al texto; no lo reemplazan.
+const TRAZO = {
+  llegada: '<path d="M2 22h20M3.77 10.77 2 9l2-4.5 1.1.55c.55.28.9.84.9 1.45s.35 1.17.9 1.45L8 8.5l3-6 1.05.53a2 2 0 0 1 1.09 1.52l.72 5.4a2 2 0 0 0 1.09 1.52l4.4 2.2c.42.22.78.55 1.01.96l.6 1.03c.49.88-.06 1.98-1.06 2.1l-1.18.15c-.47.06-.95-.02-1.37-.24L4.29 11.15a2 2 0 0 1-.52-.38Z"/>',
+  salida: '<path d="M2 22h20M6.36 17.4 4 17l-2-4 1.1-.55a2 2 0 0 1 1.8 0l.17.1a2 2 0 0 0 1.8 0L8 12 5 6l.9-.45a2 2 0 0 1 2.09.2l4.02 3a2 2 0 0 0 2.1.2l4.19-2.06a2.41 2.41 0 0 1 1.73-.17L21 7a1.4 1.4 0 0 1 .87 1.99l-.38.76c-.23.46-.6.84-1.07 1.08L7.58 17.2a2 2 0 0 1-1.22.18Z"/>',
+  lugar: '<path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  persona: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  bien: '<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>',
+  justo: '<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>',
+  alerta: '<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3M12 9v4M12 17h.01"/>',
+  duda: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+  'automático': '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  claro: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  oscuro: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>' };
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${TRAZO[n]}</svg>`, DE_COLOR = { v: 'bien', a: 'justo', r: 'alerta' };
 const ciudad = c => esc(CIUDAD[c] ?? c);
 const guardar = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
 const guardado = () => { try { return localStorage.getItem('buses_disponibles') || ''; } catch { return ''; } };
@@ -77,7 +95,7 @@ id('resp').innerHTML = '<div class="num" id="num"></div><div class="que" id="que
 
 function cuadricula(grupos, dudas) {
   const K = S.columnas, horas = K.map((c, i) => `<th class="q" style="overflow:visible">${/[03]0$/.test(h(c.hora)) && i < K.length - 1 ? h(c.hora) : ''}</th>`).join('');
-  const cuerpo = grupos.map(([sentido, vs], g) => `<tr class="g"><th>${sentido === 'llegada' ? 'Llegadas' : 'Salidas'}</th><th></th><th class="s dt">${sentido === 'llegada' ? 'Desde' : 'Hacia'}</th><th class="s dt">Pos.</th><th class="s n dt">Pax</th>${g ? K.map(() => '<th></th>').join('') : horas}</tr>` + vs.map(v =>
+  const cuerpo = grupos.map(([sentido, vs], g) => `<tr class="g"><th>${ic(sentido)}${sentido === 'llegada' ? 'Llegadas' : 'Salidas'}</th><th></th><th class="s dt">${sentido === 'llegada' ? 'Desde' : 'Hacia'}</th><th class="s dt">${ic('lugar')}Pos.</th><th class="s n dt">${ic('persona')}Pax</th>${g ? K.map(() => '<th></th>').join('') : horas}</tr>` + vs.map(v =>
     `<tr><td>${v.sentido === 'llegada' && v.hora <= D.ahora ? 'llegó ' : ''}${h(v.hora)}</td><td class="vu">${esc(v.vuelo)}</td><td class="dt">${ciudad(v.ciudad)}</td><td class="po dt">${esc(v.posicion) || '–'}</td><td class="n dt">${v.pasajeros ?? 'Falta'}</td>${v.ocupa.map((n, i) => `<td class="q ${n ? (v.clase === 'remota' ? color(K[i].buses) : 'd') : ''}">${n || ''}</td>`).join('')}</tr>`).join('')).join('');
   const pie = (t, k, c) => `<tr class="to"><th colspan="2">${t}</th><th class="dt"></th><th class="dt"></th><th class="dt"></th>${K.map(x => `<td class="q ${c && x[k] ? color(x[k]) : ''}">${x[k]}</td>`).join('')}</tr>`;
   return `<div class="caja cuad"><table><colgroup><col class="kh"><col class="kv"><col class="kc dt"><col class="kp dt"><col class="kx dt">${K.map(() => '<col class="q">').join('')}</colgroup><tbody>${cuerpo}${pie('Total de buses', 'buses', true)}${dudas ? pie('Con por definir', 'posibles') : ''}</tbody></table></div>`;
@@ -100,9 +118,9 @@ function pintar() {
   const top = S.franjas.reduce((m, f) => (f.buses > (m?.buses ?? 0) ? f : m), null), sin = [...new Set(S.franjas.flatMap(f => f.sin_dato))], faltan = disp === null ? 0 : S.pico - disp;
   id('num').textContent = S.pico;
   id('que').innerHTML = (top ? `${S.pico === 1 ? 'bus necesario' : 'buses a la vez'}, de ${h(top.desde)} a ${h(top.hasta)}` : 'No se necesitan buses confirmados en las próximas 4 horas')
-    + (S.pico_posible > S.pico ? `<small>Hasta ${S.pico_posible} si los vuelos sin posición quedan en remota.</small>` : '') + (sin.length ? `<small>Falta leer pasajeros de ${sin.map(esc).join(', ')}. No están sumados.</small>` : '');
-  id('estado').className = 'estado ' + (faltan > 0 ? 'r' : 'v'); id('estado').textContent = disp === null ? '' : faltan > 0 ? (faltan === 1 ? 'Falta 1' : 'Faltan ' + faltan) : 'Alcanzan';
-  id('fr').innerHTML = S.franjas.map(f => `<div class="fr ${disp === null ? '' : color(f.buses)}"><p>${h(f.desde)} a ${h(f.hasta)}</p><b>${f.buses}</b><p>${f.posibles > f.buses ? `+${f.posibles - f.buses} ${f.completa ? "por definir" : "o más"}` : f.completa ? (f.buses === 1 ? 'bus' : 'buses') : 'puede subir'}</p></div>`).join('');
+    + (S.pico_posible > S.pico ? `<small>${ic('duda')}Hasta ${S.pico_posible} si los vuelos sin posición quedan en remota.</small>` : '') + (sin.length ? `<small>${ic('alerta')}Falta leer pasajeros de ${sin.map(esc).join(', ')}. No están sumados.</small>` : '');
+  id('estado').className = 'estado ' + (faltan > 0 ? 'r' : 'v'); id('estado').innerHTML = disp === null ? '' : faltan > 0 ? ic('alerta') + (faltan === 1 ? 'Falta 1' : 'Faltan ' + faltan) : ic('bien') + 'Alcanzan';
+  id('fr').innerHTML = S.franjas.map(f => `<div class="fr ${disp === null ? '' : color(f.buses)}">${disp === null ? '' : ic(DE_COLOR[color(f.buses)])}<p>${h(f.desde)} a ${h(f.hasta)}</p><b>${f.buses}</b><p>${f.posibles > f.buses ? `${ic('duda')}+${f.posibles - f.buses} ${f.completa ? "por definir" : "o más"}` : f.completa ? (f.buses === 1 ? 'bus' : 'buses') : 'puede subir'}</p></div>`).join('');
   const grupos = ['llegada', 'salida'].map(s => [s, S.renglones.filter(v => v.sentido === s)]).filter(g => g[1].length), dudas = S.renglones.some(v => v.clase === 'por_definir');
   const dos = tv && grupos.length === 2 && S.renglones.length > 14, partes = dos ? grupos.map(g => [g]) : [grupos];
   id('graf').classList.toggle('dos', dos);
@@ -112,7 +130,7 @@ function pintar() {
   if (tv && S.renglones.length) {   // el cuadro más grande que quepa a lo alto y a lo ancho, siempre cuadrado
     const cajas = [...document.querySelectorAll('.cuad')], e = getComputedStyle(cajas[0]), alto = cajas[0].clientHeight - parseFloat(e.paddingTop) * 2, ancho = cajas[0].clientWidth - parseFloat(e.paddingLeft) * 2;
     const r = Math.max(...cajas.map(c => c.querySelectorAll('tr').length)), k = S.columnas.length; let l = innerHeight * 0.05, f;
-    do { l -= 0.5; f = Math.min(l * 0.8, innerHeight * 0.021); } while (l > 6 && ((l + 2) * r + 2 > alto || f * 24.1 + 12 + (l + 2) * k > ancho));
+    do { l -= 0.5; f = Math.min(l * 0.8, innerHeight * 0.021); } while (l > 6 && ((l + 2) * r + 2 > alto || f * 25.9 + 12 + (l + 2) * k > ancho));
     cajas.forEach(c => { const t = c.firstElementChild; t.style.setProperty('--l', l + 'px'); t.style.setProperty('--f', f + 'px'); });
   }
   curva(tv);
@@ -130,7 +148,7 @@ function vigencia() {
 }
 id('nd').value = disp ?? '';
 id('nd').addEventListener('input', e => { const v = e.target.value.trim(); disp = /^\d{1,3}$/.test(v) ? Number(v) : null; guardar('buses_disponibles', disp); pintar(); });
-const rotulo = () => { id('tema').textContent = 'Tema: ' + tema; };
+const rotulo = () => { id('tema').innerHTML = ic(tema) + 'Tema: ' + tema; };
 id('tema').addEventListener('click', () => { tema = { 'automático': 'claro', claro: 'oscuro', oscuro: 'automático' }[tema]; guardar('tema', tema === 'automático' ? null : tema); ponerTema(); rotulo(); });
 oscuro.addEventListener('change', ponerTema);
 rotulo(); pintar(); vigencia(); setInterval(vigencia, 60000); addEventListener('resize', pintar);
