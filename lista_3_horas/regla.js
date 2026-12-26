@@ -3,6 +3,8 @@ import { esViejo } from './memoria.js';
 export const CUPO = 50;
 // 79 y 80 con vuelo nacional: en agosto 0 de 120 usaron bus. Si cambia, se deja la lista vacía.
 export const SIN_BUS_NACIONAL = ['79', '80'];
+// Salas de abordaje por bus: 2.924 de 2.929 salidas con bus de octubre y diciembre usaron una de estas.
+export const SALAS_BUS = ['D6A', 'D6B', 'D6C', 'D6D', 'D6E', 'D6F', 'A7A', 'A7B', 'A7C', 'A9A', 'A9B', 'C4A', 'C4B', 'C4C', 'C4D', 'C4E', 'C4F'];
 
 export function leerPosiciones(csv) {
   const m = new Map();
@@ -15,6 +17,8 @@ export function clase(v, posiciones) {
   if (!p) return 'por_definir';
   // Una llegada que queda en el otro muelle (internacional en el nacional o al revés) usa bus aunque la posición sea de contacto.
   if (v.sentido === 'llegada' && typeof v.internacional === 'boolean' && v.internacional !== (p.muelle === 'Internacional')) return 'remota';
+  // Una salida que aborda por una sala de bus lo necesita aunque la posición sea de contacto.
+  if (v.sentido === 'salida' && SALAS_BUS.includes(v.sala)) return 'remota';
   if (p.tipo !== 'Remota') return 'contacto';
   return !v.internacional && SIN_BUS_NACIONAL.includes(v.posicion) ? 'nacional_79_80' : 'remota';
 }

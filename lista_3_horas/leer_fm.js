@@ -1,9 +1,11 @@
 // Lee en FM los pasajeros de los vuelos de datos/vuelos_fm.json: los que usan bus o no tienen posición todavía.
+// De cada salida toma también la sala; las marcadas solo_sala leen pasajeros solo si la sala es de bus.
 // SOLO CONSULTA. Un solo ingreso; se repite una vez si FM cerró la sesión al recargar. No muestra la clave, el usuario ni nombres de personas.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { SALAS_BUS } from './regla.js';
 
 const AQUI = new URL('.', import.meta.url);
 const cfg = { url: process.env.FM_URL_LOCAL || 'https://afmgui.si.amadeus.net/1ASIHDFAV/fm/home/RampMobile', aerolinea: 'AV', base: 'BOG', max_minutos: 10 };
@@ -99,7 +101,8 @@ const campo = c => `[id$="SEARCH_searchForm_${c}_input"]`;
 const filas = () => ver(() => [...document.querySelectorAll('[id^="flightsearch_result"]')].filter(e => /^flightsearch_result\d+$/.test(e.id) && e.getBoundingClientRect().width)
   .map(e => { const t = e.innerText.replace(/\s+/g, ' ').toUpperCase(); const m = t.match(/([A-Z0-9]{2}) ?(\d{1,4}[A-Z]?) (\d\d-[A-Z]{3}-\d{4}) ?([A-Z]{3}) ?([A-Z]{3}) ?[A-Z]?(\d\d:\d\d)/);
     // Solo datos del vuelo: el nombre y el teléfono del Load Controller se descartan aquí.
-    return m && { id: e.id, vuelo: m[1] + m[2], cod: m[1], num: m[2], fecha: m[3], origen: m[4], destino: m[5], salida: m[6], matricula: (t.match(/\b(HK\d{4}[A-Z]?|N\d{1,5}[A-Z]{0,2})\b/) || [''])[0] }; }).filter(Boolean));
+    return m && { id: e.id, vuelo: m[1] + m[2], cod: m[1], num: m[2], fecha: m[3], origen: m[4], destino: m[5], salida: m[6], matricula: (t.match(/\b(HK\d{4}[A-Z]?|N\d{1,5}[A-Z]{0,2})\b/) || [''])[0],
+      sala: ((document.getElementById(e.id + '_gate')?.textContent ?? '').toUpperCase().match(/\bGTE\s+([A-Z0-9]{1,5})\b/) || ['', ''])[1] }; }).filter(Boolean));
 async function buscar(fecha, origen, destino) {
   if (await ver(() => !location.hash.startsWith('#SEARCH'))) await menu('menuBuscar');
   await hasta(() => ver(s => !!document.querySelector(s)?.getBoundingClientRect().width, campo('departurePort')), 'pantalla de búsqueda');
@@ -201,7 +204,7 @@ async function recargar(v) {
 
 const ahoraBogota = () => new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 16);
 let paso = 'abrir FM', mudo = false, bien = false, enviada = false;
-const vuelos = [], avisos = [];
+const vuelos = [], salas = [], avisos = [];
 const inicio = Date.now(), sinTiempo = () => Date.now() - inicio > cfg.max_minutos * 60e3;
 const grave = e => /cerró|ya no está/.test(e.message);
 try {
@@ -223,6 +226,7 @@ try {
     for (const v of faltan) {
       if (trabados.has(clave(v))) continue;            // se vuelve a probar en la próxima corrida
       if (repetir && !fallidos.has(clave(v))) continue;
+      if (atras && v.solo_sala) continue;
       if (atras && Number(v.hora.slice(11, 13)) >= 16) continue;
       const [o, de] = v.sentido === 'salida' ? [cfg.base, v.ciudad] : [v.ciudad, cfg.base];
       const f = fechaFM(minutos(v.hora) - atras * 1440), k = [f, o, de].join('|');
@@ -235,6 +239,8 @@ try {
       catch (e) { console.log(`REINTENTO ${o}-${de}: ${e.message}`); await falla(e, deRuta); continue; }
       for (const v of deRuta) {
         const f = r.lista.find(x => esEse(v, x)); if (!f) continue;
+        if (v.sentido === 'salida' && !salas.some(s => clave(s) === clave(v))) salas.push({ sentido: v.sentido, vuelo: v.vuelo, hora: v.hora, sala: f.sala, leido: ahoraBogota() });
+        if (v.solo_sala && !SALAS_BUS.includes(f.sala)) continue;
         try {
           await hasta(() => ver(id => !!document.getElementById(id)?.getBoundingClientRect().width, f.id), 'volver a la lista');
           const p = await pasajeros(f); seguidos = 0;
@@ -244,23 +250,23 @@ try {
         await espera(LOCAL ? 0 : 500);
       }
     }
-    const ya = new Set(vuelos.map(clave)); faltan = pedidos.filter(v => !ya.has(clave(v)));
+    const ya = new Set([...vuelos, ...salas.filter(s => !SALAS_BUS.includes(s.sala) && pedidos.some(v => v.solo_sala && clave(v) === clave(s)))].map(clave)); faltan = pedidos.filter(v => !ya.has(clave(v)));
     if (!faltan.length) break;
   }
-  for (const v of faltan) avisos.push(`${v.vuelo}: sin dato en FM.`);
-  if (pedidos.length && !vuelos.length) throw new Error('no se leyó ningún vuelo');
+  for (const v of faltan) avisos.push(`${v.vuelo}: sin ${v.solo_sala ? 'sala' : 'dato'} en FM.`);
+  if (pedidos.length && !vuelos.length && !salas.length) throw new Error('no se leyó ningún vuelo');
   bien = true;
 } catch (e) { avisos.push(`${paso}: ${tapar(e.message)}`); console.log(`FALLÓ al ${paso}: ${tapar(e.message)}`); }
 finally {
   if (edge.exitCode === null) { await Promise.race([cdp('Browser.close', {}, null).catch(() => {}), espera(4000)]); await espera(800); }
   try { rmSync(perfil, { recursive: true, force: true, maxRetries: 8, retryDelay: 400 }); } catch {}
 }
-if (vuelos.length) {                                  // si no se leyó nada, no se pisa el archivo anterior
-  writeFileSync(SALIDA, JSON.stringify({ leido: ahoraBogota(), completo: bien && !avisos.length, avisos, vuelos }, null, 1));
+if (vuelos.length || salas.length) {                  // si no se leyó nada, no se pisa el archivo anterior
+  writeFileSync(SALIDA, JSON.stringify({ leido: ahoraBogota(), completo: bien && !avisos.length, avisos, vuelos, salas }, null, 1));
 }
 for (const v of vuelos) console.log(`PASAJEROS|${clave(v)}|${v.reservados}|${v.aceptados}`);
 if (process.env.GITHUB_ACTIONS && vuelos.length) console.log("::notice title=Pasajeros::" + vuelos.map(v => `${clave(v)}|${v.reservados}|${v.aceptados}`).join(";"));
 for (const a of new Set(avisos)) console.log('AVISO:', a);
-console.log(`RESULTADO: ${vuelos.length} de ${pedidos.length} vuelos con pasajeros, en ${Math.round((Date.now() - inicio) / 1000)} s. ${bien ? 'Terminó bien.' : 'NO terminó bien.'}`);
+console.log(`RESULTADO: ${vuelos.length} vuelos con pasajeros y ${salas.filter(s => s.sala).length} salas, de ${pedidos.length} vuelos pedidos, en ${Math.round((Date.now() - inicio) / 1000)} s. ${bien ? 'Terminó bien.' : 'NO terminó bien.'}`);
 // 2 = FM rechazó el ingreso con un mensaje. 3 = se envió la clave, FM no abrió y no dijo por qué (lento o caído).
 process.exit(bien ? 0 : enviada && paso === 'ingresar' ? (mudo ? 3 : 2) : 1);
