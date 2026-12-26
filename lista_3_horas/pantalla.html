@@ -140,7 +140,7 @@ function pintar() {
   const lugar = tv ? document.querySelector('header') : document.querySelector('main');
   if (id('resp').parentElement !== lugar) lugar.insertBefore(id('resp'), tv ? id('tema') : id('fr'));
   id('num').textContent = S.pico;
-  id('que').innerHTML = (top ? `${S.pico === 1 ? 'bus necesario' : 'buses a la vez'}<small>de ${h(top.desde)} a ${h(top.hasta)}</small>` : 'No se necesitan buses confirmados en las próximas 4 horas')
+  id('que').innerHTML = (top ? `${S.pico === 1 ? 'bus necesario' : 'buses a la vez'}<small>de ${h(top.desde)} a ${h(top.hasta)}</small>` : 'buses confirmados<small>en las próximas 4 horas</small>')
     + (S.pico_posible > S.pico ? `<small>${ic('duda')}+${S.pico_posible - S.pico} por definir</small>` : '') + (sin.length ? `<small>${ic('alerta')}Sin pax: ${sin.length === 1 ? esc(sin[0]) : sin.length + ' vuelos'}</small>` : '');
   id('estado').className = 'estado ' + (faltan > 0 ? 'r' : 'v'); id('estado').innerHTML = faltan > 0 ? ic('alerta') + (faltan === 1 ? 'Falta 1' : 'Faltan ' + faltan) : todo.d === null ? '' : ic('bien') + 'Alcanzan';
   id('fr').innerHTML = S.franjas.map(f => ({ f, r: rato(enMin(f.desde), enMin(f.hasta)) })).map(({ f, r }) => `<div class="fr ${r.d === null ? '' : r.c}">${r.d === null ? '' : ic(DE_COLOR[r.c])}<p>${h(f.desde)} a ${h(f.hasta)}</p><div><b>${f.buses}</b><span><p>${f.posibles > f.buses ? `+${f.posibles - f.buses} ${f.completa ? "por definir" : "o más"}` : f.completa ? (f.buses === 1 ? 'bus' : 'buses') : 'puede subir'}</p>${r.d === null ? '' : `<p class="hay">${r.faltan ? (r.faltan === 1 ? 'Falta 1' : 'Faltan ' + r.faltan) : plural(r.d, 'disponible', 'disponibles')}</p>`}</span></div></div>`).join('');
