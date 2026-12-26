@@ -6,14 +6,16 @@ export const SIN_BUS_NACIONAL = ['79', '80'];
 
 export function leerPosiciones(csv) {
   const m = new Map();
-  for (const l of csv.trim().split(/\r?\n/).slice(1)) { const [pos, , , tipo] = l.split(','); m.set(pos.trim().toUpperCase(), tipo.trim()); }
+  for (const l of csv.trim().split(/\r?\n/).slice(1)) { const [pos, , muelle, tipo] = l.split(','); m.set(pos.trim().toUpperCase(), { muelle: muelle.trim(), tipo: tipo.trim() }); }
   return m;
 }
 /** remota: usa bus | por_definir: sin posición o posición desconocida | nacional_79_80 | contacto */
 export function clase(v, posiciones) {
-  const tipo = posiciones.get((v.posicion || '').toUpperCase());
-  if (!tipo) return 'por_definir';
-  if (tipo !== 'Remota') return 'contacto';
+  const p = posiciones.get((v.posicion || '').toUpperCase());
+  if (!p) return 'por_definir';
+  // Una llegada que queda en el otro muelle (internacional en el nacional o al revés) usa bus aunque la posición sea de contacto.
+  if (v.sentido === 'llegada' && typeof v.internacional === 'boolean' && v.internacional !== (p.muelle === 'Internacional')) return 'remota';
+  if (p.tipo !== 'Remota') return 'contacto';
   return !v.internacional && SIN_BUS_NACIONAL.includes(v.posicion) ? 'nacional_79_80' : 'remota';
 }
 export const clave = v => `${v.sentido}|${v.vuelo}|${v.hora}`;
