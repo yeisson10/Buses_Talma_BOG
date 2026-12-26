@@ -11,7 +11,7 @@ on:
         default: false
 
 permissions:
-  contents: read
+  contents: write         # guardar el histórico en la rama historico
   actions: write          # solo para apagar este horario si ningún usuario puede entrar
   pages: write            # publicar la página
   id-token: write         # lo exige GitHub para publicar
@@ -50,10 +50,18 @@ jobs:
           FM_ORGANIZACION: AV
           REINTENTAR: ${{ inputs.reintentar }}
         run: node lista_3_horas/leer_todos.js
+      - name: Traer el histórico guardado      # si falla, la página se publica igual
+        id: historico
+        if: ${{ !cancelled() && steps.vuelos.outcome == 'success' }}
+        continue-on-error: true
+        uses: actions/checkout@v5
+        with:
+          ref: historico
+          path: historico
       - name: Armar la lista
         id: lista
         if: ${{ !cancelled() && steps.vuelos.outcome == 'success' }}
-        run: node lista_3_horas/armar.js && mkdir -p _site && cp lista_3_horas/LISTA_3_HORAS.html _site/index.html
+        run: node lista_3_horas/armar.js && mkdir -p _site/historico && cp lista_3_horas/LISTA_3_HORAS.html _site/index.html && cp historico/*.csv _site/historico/
       - name: Preparar la página
         id: pagina
         if: ${{ !cancelled() && steps.lista.outcome == 'success' }}
@@ -62,6 +70,14 @@ jobs:
         id: publicar
         if: ${{ !cancelled() && steps.pagina.outcome == 'success' }}
         uses: actions/deploy-pages@v5
+      - name: Guardar el histórico             # una vez por hora
+        if: ${{ !cancelled() && steps.historico.outcome == 'success' && steps.lista.outputs.guardar == 'si' }}
+        continue-on-error: true
+        working-directory: historico
+        run: |
+          git add -- *.csv
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Histórico de buses"
+          git push -q origin HEAD:historico
       - name: Apagar el horario si ningún usuario de FM pudo entrar
         if: ${{ failure() && steps.lectura.outputs.rechazado == 'si' }}
         env:

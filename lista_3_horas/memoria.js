@@ -2,6 +2,7 @@
 // La memoria es la propia página publicada: solo tiene vuelos y cantidades.
 import { clave, esRegreso, original } from './regla.js';
 import { buscar } from './opain.js';
+import { limpiar } from './historico.js';
 const min = t => Date.parse(t + 'Z') / 6e4;
 export const MEMORIA = { vence: 240, cambio_hora: 360, urgente: 60, repetir_lejano: 40, viejo_urgente: 35, viejo_lejano: 75, fallas: 3, mirar_sala: 110, cada_fm: 13 };
 export const EN_VUELO = ['DEP', 'ON', 'IN', 'ARR'];
@@ -9,7 +10,7 @@ const HORA = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/, entero = n => Number.isInteger(n) &&
 
 /** Saca de la página publicada lo que se había leído. Si no se entiende, no hay memoria. */
 export function leerPagina(html) {
-  const vacia = { vuelos: [], salas: [], usuarios: [], fm_intento: null, opain_leido: null };
+  const vacia = { vuelos: [], salas: [], usuarios: [], fm_intento: null, opain_leido: null, historia: [] };
   try {
     const d = JSON.parse(html.match(/^const D = (\{.*\});?\s*$/m)[1]);
     return {
@@ -19,6 +20,7 @@ export function leerPagina(html) {
       usuarios: (Array.isArray(d.usuarios_fm) ? d.usuarios_fm : []).map(u => ({ fallas: entero(u.fallas) ? u.fallas : 0, detenido: u.detenido === true })),
       fm_intento: HORA.test(d.fm_intento ?? '') ? d.fm_intento : null,
       opain_leido: HORA.test(d.opain_leido ?? '') ? d.opain_leido : null,
+      historia: limpiar(d.historia),
     };
   } catch { return vacia; }
 }

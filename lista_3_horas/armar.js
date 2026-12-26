@@ -1,9 +1,10 @@
 // Une los vuelos del CIO con los pasajeros de FM, los de ahora y los que se recordaban, y escribe LISTA_3_HORAS.html.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { armarLista, leerPosiciones } from './regla.js';
 import { ponerSalas, unir } from './memoria.js';
 import { HORIZONTE, simultaneidad } from './simultaneidad.js';
 import { porMinuto } from './conductores.js';
+import { aCsv, anotar, deCsv, juntar, recientes, tocaGuardar } from './historico.js';
 const de = r => new URL(r, import.meta.url), leer = (r, si) => (existsSync(de(r)) ? JSON.parse(readFileSync(de(r), 'utf8')) : si);
 const v = leer('datos/vuelos.json'), anterior = leer('datos/anterior.json', { vuelos: [], salas: [], usuarios: [] });
 const partes = ['pasajeros_1', 'pasajeros_2'].map(n => leer(`datos/${n}.json`)).filter(Boolean);
@@ -17,6 +18,14 @@ lista.opain_leido = opain?.leido ?? anterior.opain_leido ?? null;
 lista.usuarios_fm = leer('datos/estado_fm.json', anterior.usuarios);
 lista.sim = simultaneidad(lista);
 lista.sim.conductores = porMinuto(lista.ahora, leer('datos/conductores.json', null), HORIZONTE);
+// Histórico: un archivo por día. Se junta lo guardado, lo que recuerda la página y lo de esta corrida.
+const DIAS = de('../historico/'); mkdirSync(DIAS, { recursive: true });
+const dias = () => readdirSync(DIAS).filter(f => /^\d{4}-\d\d-\d\d\.csv$/.test(f)).map(f => f.slice(0, 10)).sort(), delDia = d => deCsv(readFileSync(new URL(d + '.csv', DIAS), 'utf8'));
+const guardadas = dias().slice(-2).flatMap(delDia);
+lista.historia = recientes(juntar(guardadas, anterior.historia ?? [], [anotar(lista.ahora, lista.sim)]), lista.ahora);
+for (const d of new Set(lista.historia.map(a => a[0].slice(0, 10)))) writeFileSync(new URL(d + '.csv', DIAS), aCsv(juntar(guardadas, lista.historia).filter(a => a[0].startsWith(d))));
+lista.dias = dias();
+if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `guardar=${tocaGuardar(lista.historia, guardadas, lista.ahora) ? 'si' : 'no'}\n`);
 const html = readFileSync(de('pantalla.html'), 'utf8').replace('/*DATOS*/null', () => JSON.stringify(lista).replace(/</g, '\\u003c'));
 writeFileSync(de('LISTA_3_HORAS.html'), html);
 const n = c => lista.filas.filter(f => f.clase === c).length;
