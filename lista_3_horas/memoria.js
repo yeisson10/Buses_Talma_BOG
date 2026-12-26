@@ -1,6 +1,6 @@
 // Lo que la página recuerda entre corridas: los pasajeros ya leídos y el estado de cada usuario de FM.
 // La memoria es la propia página publicada: solo tiene vuelos y cantidades.
-import { clave } from './regla.js';
+import { clave, esRegreso, original } from './regla.js';
 const min = t => Date.parse(t + 'Z') / 6e4;
 export const MEMORIA = { vence: 240, cambio_hora: 360, urgente: 60, repetir_lejano: 40, viejo_urgente: 35, viejo_lejano: 75, fallas: 3, mirar_sala: 110, cada_fm: 13 };
 export const EN_VUELO = ['DEP', 'ON', 'IN', 'ARR'];
@@ -53,6 +53,10 @@ export function mirarSala(vuelos, ahora) {
 export function unir(vuelos, nuevas, anteriores, ahora) {
   const por = new Map(nuevas.map(x => [clave(x), x]));
   return vuelos.flatMap(v => {
+    if (esRegreso(v)) {   // FM no lo conoce con ese número: valen los pasajeros de la salida original
+      const o = recordado({ sentido: 'salida', vuelo: original(v.vuelo), hora: v.hora }, [...nuevas, ...anteriores], ahora) ?? recordado(v, anteriores, ahora);
+      return o ? [{ ...o, sentido: v.sentido, vuelo: v.vuelo, hora: v.hora, cerrado: true }] : [];
+    }
     const n = por.get(clave(v));
     if (n) return [{ ...n, cerrado: v.sentido === 'llegada' && EN_VUELO.includes(v.estado) && n.aceptados > 0 }];
     const p = recordado(v, anteriores, ahora);

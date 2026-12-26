@@ -1,7 +1,7 @@
 // De todos los vuelos (datos/vuelos.json) deja en datos/vuelos_fm.json los que hay que leer ahora en FM, primero los más próximos.
 // Antes recupera de la página publicada lo que ya se había leído (datos/anterior.json).
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { clase, leerPosiciones } from './regla.js';
+import { clase, esRegreso, leerPosiciones } from './regla.js';
 import { elegir, leerPagina, mirarSala, ponerSalas, tocaFM } from './memoria.js';
 const de = r => new URL(r, import.meta.url), P = leerPosiciones(readFileSync(de('datos/posiciones.csv'), 'utf8'));
 const lista = JSON.parse(readFileSync(de('datos/vuelos.json'), 'utf8'));
@@ -16,7 +16,7 @@ const usaBus = v => ['remota', 'por_definir'].includes(clase(v, P)), usan = todo
 const pasar = ({ sentido, vuelo, ciudad, hora, posicion }) => ({ sentido, vuelo, ciudad, hora, posicion });
 // Al final van las salidas de contacto: solo se mira su sala, y los pasajeros si la sala es de bus.
 const salas = mirarSala(todos.filter(v => !usaBus(v)), lista.ahora).map(v => ({ ...pasar(v), solo_sala: true }));
-const vuelos = [...elegir(usan, anterior.vuelos, lista.ahora).map(pasar), ...salas];
+const vuelos = [...elegir(usan.filter(v => !esRegreso(v)), anterior.vuelos, lista.ahora).map(pasar), ...salas];
 const leer = process.env.REINTENTAR === 'true' || tocaFM(anterior.fm_intento, lista.ahora);
 if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `leer=${leer ? 'si' : 'no'}\n`);
 writeFileSync(de('datos/vuelos_fm.json'), JSON.stringify({ lista: lista.ahora, vuelos }, null, 1) + '\n');
