@@ -21,7 +21,7 @@ ponerTema();
 .ic{width:1.05em;height:1.05em;vertical-align:-.16em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-right:.3em}
 *{box-sizing:border-box}body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.4 "Segoe UI",system-ui,Arial,sans-serif;font-variant-numeric:tabular-nums}
 header{background:#00276c;color:#fff;padding:14px 20px;display:flex;align-items:center;gap:16px}[data-tema=oscuro] header{background:#071a40}
-h1{margin:0;font-size:20px;font-weight:600}header p{margin:2px 0 0;font-size:14px;color:#d5e0f3}header .sobre{margin:0;font-weight:600;color:#a8dc7a}
+h1{margin:0;font-size:20px;font-weight:600}header p{margin:2px 0 0;font-size:14px;color:#d5e0f3}header h1{color:#a8dc7a;letter-spacing:.02em}h1{white-space:nowrap}h1 span{margin-left:.3em}
 #tema{margin-left:auto;flex:none;font:inherit;font-size:14px;color:#fff;background:transparent;border:1px solid #8ea8d6;border-radius:6px;padding:8px 10px;line-height:1;cursor:pointer}#tema .ic{margin:0;font-size:20px;display:block}#tema:hover{background:#ffffff1f}:focus-visible{outline:3px solid #f0bd27;outline-offset:2px}
 main{padding:14px;display:grid;gap:14px;max-width:1180px;margin:0 auto}main>*,section>*{min-width:0}h2{margin:0 0 8px;font-size:17px;font-weight:600;color:var(--marca)}h2 small{font-weight:400;font-size:14px;color:var(--suave);margin-left:8px}
 .alerta{background:var(--r);color:#fff;padding:10px 14px;font-weight:600;border-radius:6px}.alerta+.alerta{margin-top:8px}#aviso:empty,#definir:empty{display:none}
@@ -30,7 +30,7 @@ main{padding:14px;display:grid;gap:14px;max-width:1180px;margin:0 auto}main>*,se
 .estado{font-size:24px;font-weight:700}.estado.r{color:var(--r-letra)}.estado.v{color:var(--v-letra)}
 .disp{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--suave)}.disp input{width:74px;font:700 22px "Segoe UI",Arial;text-align:center;padding:5px;border:1px solid var(--suave);border-radius:6px;background:var(--fondo);color:var(--texto)}
 .franjas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fr{background:var(--caja);border-radius:8px;border-top:5px solid var(--uso);padding:8px 10px}.fr p{margin:0;font-size:13px;color:var(--suave);white-space:nowrap}.fr b{display:block;font-size:30px;line-height:1.15;color:var(--marca)}
-.fr{position:relative}.fr>.ic{position:absolute;right:.5em;top:50%;transform:translateY(-50%);margin:0;font-size:1.15em}.fr.v>.ic{color:var(--v-letra)}.fr.a>.ic{color:var(--a)}.fr.r>.ic{color:var(--r-letra)}
+.fr{position:relative}.fr>.ic{position:absolute;right:.5em;top:.5em;margin:0;font-size:1.05em}.fr>div{display:flex;align-items:center;gap:.5em}.fr>div p{line-height:1.25}.fr.v>.ic{color:var(--v-letra)}.fr.a>.ic{color:var(--a)}.fr.r>.ic{color:var(--r-letra)}
 .fr.v{border-color:var(--v)}.fr.a{border-color:var(--a)}.fr.r{border-color:var(--r)}.fr.r b{color:var(--r-letra)}
 #cu{display:flex;flex-direction:column;gap:12px}.cuad{overflow-x:auto}
 .cuad table{border-collapse:separate;border-spacing:2px;table-layout:fixed;width:1px;--l:22px;--f:12px}.cuad th,.cuad td{padding:0;height:var(--l);line-height:var(--l);font-size:var(--f);font-weight:400;text-align:left;white-space:nowrap;overflow:hidden}
@@ -47,21 +47,23 @@ footer{font-size:13px;color:var(--suave)}footer p{margin:0 0 4px}
 /* Televisor y pantallas anchas: todo en una sola vista. Medidas en vh para leer de lejos. */
 @media(min-width:900px) and (orientation:landscape){
 html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column}
-header{padding:1.1vh 1.6vw;flex:none}h1{font-size:2.8vh;line-height:1.2}header p{font-size:1.9vh;margin:0}#tema{font-size:1.7vh;padding:.8vh 1vw}
+header{padding:1.1vh 1.6vw;flex:none}h1{font-size:2.6vh;line-height:1.2}header p{font-size:1.9vh;margin:0}#tema{font-size:1.7vh;padding:.8vh 1vw}
 main{flex:1;min-height:0;width:100%;max-width:none;padding:1.4vh 1.6vw;display:flex;flex-direction:column;gap:1.4vh}#remotas,#definir,footer,.solo-cel{display:none}
 .alerta{font-size:2vh;padding:.7vh 1vw}.caja{padding:1.2vh 1.2vw}
-.fr>.ic{font-size:2.1vh}header{gap:1.6vw}header>div:first-child{flex:none}#tema{margin:0;padding:.9vh}#tema .ic{font-size:2.6vh}
+.fr>.ic{font-size:1.9vh}h1 time{display:inline-block;vertical-align:.12em;margin:0 .15em;padding:.3vh .5vw;border-radius:6px;font:700 1.75vh Consolas,ui-monospace,monospace;color:#fff;background:#ffffff24;border:1px solid #ffffff4d}header{gap:1.6vw}header>div:first-child{flex:none}#tema{order:2;margin:0;padding:.9vh}#tema .ic{font-size:2.6vh}
 header #resp{flex:1;min-width:0;background:none;border-radius:0;padding:0 0 0 1.6vw;border-left:1px solid #ffffff40;--marca:#fff;--suave:#d5e0f3;--r-letra:#ff9d9d;--v-letra:#a8dc7a;color:#fff}header .disp input{background:#ffffff1a;color:#fff;border-color:#8ea8d6}
-#resp{flex-wrap:nowrap;gap:0 1.3vw}.num{font-size:8vh}.que{font-size:2.8vh;flex:1;min-width:0}.que small{font-size:1.9vh}.estado{font-size:4.4vh;white-space:nowrap}.disp{font-size:1.9vh}.disp input{font-size:3.2vh;width:9vh}
+#resp{flex-wrap:nowrap;gap:0 1.3vw}.num{font-size:7.4vh}.que{font-size:2.6vh;line-height:1.2;flex:none;white-space:nowrap}.que small{font-size:1.75vh}.estado{font-size:4.4vh;white-space:nowrap;margin:0 auto}.disp{font-size:1.9vh}.disp input{font-size:3.2vh;width:9vh}
 .franjas{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.7vw}.fr{padding:.7vh .8vw}.fr p{font-size:1.75vh}.fr b{font-size:4.6vh;line-height:1.1}
 #graf{flex:1;min-height:0;display:flex;gap:1vw}#zona{flex:1;min-width:0;display:flex;flex-direction:column}#cu{flex:1;min-height:0;flex-direction:row;gap:1vw}.cuad{flex:1;overflow:hidden}.cuad .kh{width:calc(var(--f)*4.3)}.cuad .kp{width:calc(var(--f)*3.4)}.cuad .kx{width:calc(var(--f)*3.6)}.ley{font-size:1.65vh;margin:.8vh 0 0}
 #cv{flex:0 0 27%;display:flex;flex-direction:column}#cv svg{flex:1;min-height:0}.dos #cv{display:none}#cv h2{font-size:2vh}
 }
 /* Celular: dos franjas por fila, para que quepa "+27 por definir" */
 @media (max-width:480px){.franjas{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){header{padding:10px 12px;gap:8px}header h1{font-size:clamp(13px,3.75vw,20px);letter-spacing:0}header p{font-size:clamp(12px,2.85vw,14px)}#tema{padding:7px 8px}#resp{gap:8px 12px}.num{font-size:56px}.que{flex:1 1 110px;font-size:18px}.que small{font-size:13px}.estado{font-size:20px}}
 .vj{color:var(--viejo);font-weight:700}:root{--viejo:#8a5a00}[data-tema=oscuro]{--viejo:#f2c14e}
+.fr .hay{font-weight:600;color:var(--texto)}.fr.r .hay{color:var(--r-letra)}.disp b{font-size:26px;color:var(--marca)}@media(min-width:900px) and (orientation:landscape){.disp b{font-size:3.6vh}}
 </style></head><body>
-<header><div><p class="sobre">Posiciones remotas · Avianca · BOG</p><h1 id="tit">Simultaneidad de buses</h1><p id="sub"></p></div><button id="tema" type="button"></button></header>
+<header><div><h1>SIMULTANEIDAD DE BUSES <span><time id="de"></time> a <time id="a"></time></span></h1><p id="sub"></p></div><button id="tema" type="button"></button></header>
 <main><div id="aviso"></div><div id="resp" class="caja"></div><div class="franjas" id="fr"></div>
 <div id="graf"><div id="zona"><div id="cu"></div><p class="ley" id="ley"></p></div><div id="cv" class="caja"></div></div>
 <section id="remotas"></section><section id="definir"></section><footer id="pie"></footer></main>
@@ -86,15 +88,25 @@ const TRAZO = {
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${TRAZO[n]}</svg>`, DE_COLOR = { v: 'bien', a: 'justo', r: 'alerta' };
 const ciudad = c => esc(CIUDAD[c] ?? c), regreso = v => v.sentido === 'llegada' && v.ciudad === 'BOG';
 const guardar = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
-const guardado = () => { try { return localStorage.getItem('buses_disponibles') || ''; } catch { return ''; } };
-let disp = /^\d{1,3}$/.test(guardado()) ? Number(guardado()) : null;
-// Rojo: no alcanzan. Amarillo: más del 65 % en uso. Verde: hay holgura. Sin el número de disponibles, azul.
-const color = n => disp === null ? 'o' : n > disp ? 'r' : n > disp * 0.65 ? 'a' : 'v';
+const guardado = () => { try { return localStorage.getItem('buses_operativos') || ''; } catch { return ''; } };
+let operativos = /^\d{1,3}$/.test(guardado()) ? Number(guardado()) : null;
+// Disponibles en cada minuto: conductores programados y, si se escribió el número de buses operativos, el menor de los dos.
+const COND = S.conductores, enMin = t => Date.parse(t + 'Z') / 6e4, INICIO = enMin(D.ahora);
+const hay = i => !COND ? operativos : COND[i] === null ? null : Math.min(COND[i], operativos ?? Infinity);
+/** De un rato: los disponibles más bajos y cuántos faltan en el peor minuto. Sin dato en algún minuto, null. */
+function rato(desde, hasta) {
+  let d = Infinity, faltan = 0, justo = false;
+  for (let i = Math.max(0, desde - INICIO); i < Math.min(S.curva.length, hasta - INICIO); i++) {
+    const n = hay(i), b = S.curva[i][0]; if (n === null) return { d: null, faltan: 0, c: 'o' };
+    d = Math.min(d, n); faltan = Math.max(faltan, b - n); justo ||= b > n * 0.65;
+  }
+  return { d, faltan, c: faltan ? 'r' : justo ? 'a' : 'v' };   // Rojo: no alcanzan. Amarillo: más del 65 % en uso. Verde: hay holgura. Sin dato, azul.
+}
+const color = c => rato(enMin(c.hora), enMin(c.hora) + 10).c;
 const filas = clase => D.filas.filter(f => f.clase === clase && !(f.cerca && f.hora <= D.ahora));
 
-id('tit').textContent = `Simultaneidad de buses, ${h(D.ahora)} a ${h(S.franjas.at(-1).hasta)}`;
 id('sub').textContent = `Actualizado ${h(D.ahora)} del ${dia(D.ahora)}. CIO ${h(D.cio_leido)}, FM ${D.fm_leido ? h(D.fm_leido) : 'sin leer'}${D.opain_leido ? `, OPAIN ${h(D.opain_leido)}` : ''}.`;
-id('resp').innerHTML = '<div class="num" id="num"></div><div class="que" id="que" aria-live="polite"></div><div class="estado" id="estado"></div><div class="disp"><label for="nd">Buses disponibles<br>con conductor</label><input id="nd" type="number" min="0" max="200" inputmode="numeric" placeholder="–"></div>';
+id('resp').innerHTML = '<div class="num" id="num"></div><div class="que" id="que" aria-live="polite"></div><div class="estado" id="estado"></div><div class="disp">' + (COND ? `<span>Disponibles<br>ahora</span><b>${COND[0] ?? '–'}</b><label for="nd">Buses<br>operativos</label>` : '<label for="nd">Buses disponibles<br>con conductor</label>') + '<input id="nd" type="number" min="0" max="200" inputmode="numeric" placeholder="–"></div>';
 
 // En televisor, con más de 14 vuelos, la tabla detalla la próxima hora y media; si aun así la letra queda pequeña, la próxima hora.
 const DETALLE = [90, 60], ANCHO = 23.8, SALA = 3.6, LETRA = 0.0155;
@@ -102,34 +114,36 @@ function cuadricula(grupos, dudas, K, tv, totales = true) {
   const sala = grupos.some(([s]) => s === 'salida'), col = t => (sala ? t : '');   // la columna de la sala solo va donde hay salidas
   const horas = K.map((c, i) => `<th class="q" style="overflow:visible">${/[03]0$/.test(h(c.hora)) && i < K.length - 1 ? h(c.hora) : ''}</th>`).join('');
   const cuerpo = grupos.map(([sentido, vs], g) => `<tr class="g"><th>${ic(sentido)}${sentido === 'llegada' ? 'Llegadas' : 'Salidas'}</th><th></th><th class="s dt">${sentido === 'llegada' ? 'Desde' : 'Hacia'}</th><th class="s dt">${ic('lugar')}Pos.</th>${col(`<th class="s dt">${sentido === 'salida' ? 'Sala' : ''}</th>`)}<th class="s n dt">${ic('persona')}Pax</th>${g ? K.map(() => '<th></th>').join('') : horas}</tr>` + vs.map(v =>
-    `<tr><td>${v.sentido === 'llegada' && v.hora <= D.ahora ? (tv ? '✓ ' : 'llegó ') : ''}${h(v.hora)}</td><td class="vu">${esc(v.vuelo)}</td><td class="dt">${regreso(v) ? 'Regreso' : ciudad(v.ciudad)}</td><td class="po dt">${esc(v.posicion) || '–'}</td>${col(`<td class="po dt">${v.sentido === 'salida' ? esc(v.sala) || '–' : ''}</td>`)}<td class="n dt${v.viejo ? ' vj' : ''}">${v.pasajeros ?? 'Falta'}</td>${v.ocupa.slice(0, K.length).map((n, i) => `<td class="q ${n ? (v.clase === 'remota' ? color(K[i].buses) : 'd') : ''}">${n || ''}</td>`).join('')}</tr>`).join('')).join('');
-  const pie = (t, k, c) => `<tr class="to"><th colspan="2">${t}</th>${col('<th class="dt"></th>')}<th class="dt"></th><th class="dt"></th><th class="dt"></th>${K.map(x => `<td class="q ${c && x[k] ? color(x[k]) : ''}">${x[k]}</td>`).join('')}</tr>`;
+    `<tr><td>${v.sentido === 'llegada' && v.hora <= D.ahora ? (tv ? '✓ ' : 'llegó ') : ''}${h(v.hora)}</td><td class="vu">${esc(v.vuelo)}</td><td class="dt">${regreso(v) ? 'Regreso' : ciudad(v.ciudad)}</td><td class="po dt">${esc(v.posicion) || '–'}</td>${col(`<td class="po dt">${v.sentido === 'salida' ? esc(v.sala) || '–' : ''}</td>`)}<td class="n dt${v.viejo ? ' vj' : ''}">${v.pasajeros ?? 'Falta'}</td>${v.ocupa.slice(0, K.length).map((n, i) => `<td class="q ${n ? (v.clase === 'remota' ? color(K[i]) : 'd') : ''}">${n || ''}</td>`).join('')}</tr>`).join('')).join('');
+  const pie = (t, k, c) => `<tr class="to"><th colspan="2">${t}</th>${col('<th class="dt"></th>')}<th class="dt"></th><th class="dt"></th><th class="dt"></th>${K.map(x => `<td class="q ${c && x[k] ? color(x) : ''}">${x[k]}</td>`).join('')}</tr>`;
   return `<div class="caja cuad"><table><colgroup><col class="kh"><col class="kv"><col class="kc dt"><col class="kp dt">${col('<col class="ks dt">')}<col class="kx dt">${K.map(() => '<col class="q">').join('')}</colgroup><tbody>${cuerpo}${totales ? pie('Buses confirmados', 'buses', true) + (dudas ? pie('Si todos usan bus', 'posibles') : '') : ''}</tbody></table></div>`;
 }
 function curva(tv) {
-  const cv = id('cv'); cv.innerHTML = '<h2>Buses ocupados</h2>'; if (!cv.offsetParent) return;
+  const cv = id('cv'); cv.innerHTML = '<h2>Buses ocupados' + (S.curva.some((_, i) => hay(i) !== null) ? '<small style="color:var(--r-letra)">- - Disponibles</small>' : '') + '</h2>'; if (!cv.offsetParent) return;
   const est = getComputedStyle(cv), W = cv.clientWidth - parseFloat(est.paddingLeft) * 2, H = tv ? cv.clientHeight - cv.firstChild.offsetHeight - parseFloat(est.paddingTop) * 2 - 12 : 190, f = tv ? innerHeight * 0.017 : 12;
-  const n = S.curva.length, x0 = f * 2, y0 = H - f * 1.8, tope = Math.max(4, S.pico_posible, disp ?? 0) * 1.12, X = i => x0 + i * (W - x0 - 4) / n, Y = v => y0 - v * (y0 - f) / tope;
+  const n = S.curva.length, x0 = f * 2, y0 = H - f * 1.8, tope = Math.max(4, S.pico_posible, ...S.curva.map((_, i) => hay(i) ?? 0)) * 1.12, X = i => x0 + i * (W - x0 - 4) / n, Y = v => y0 - v * (y0 - f) / tope;
   const linea = k => { let d = `M${X(0)} ${Y(S.curva[0][k])}`; for (let i = 1; i <= n; i++) { d += 'H' + X(i).toFixed(1); if (i < n) d += 'V' + Y(S.curva[i][k]).toFixed(1); } return d; };
   const cada = Math.ceil(tope / 5), t0 = Date.parse(D.ahora + 'Z') / 6e4; let g = '';
   for (let v = 0; v <= tope; v += cada) g += `<line x1="${x0}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--borde)"/><text x="${x0 - 6}" y="${Y(v) + f * 0.35}" text-anchor="end">${v}</text>`;
   for (let i = 0; i < n; i++) if ((t0 + i) % 60 === 0) g += `<text x="${X(i)}" y="${H - 2}" text-anchor="${i < 12 ? 'start' : i > n - 12 ? 'end' : 'middle'}">${new Date((t0 + i) * 6e4).toISOString().slice(11, 16)}</text>`;
   if (S.pico_posible > S.pico) g += `<path d="${linea(1)}" fill="none" stroke-width="2" stroke-dasharray="5 4" style="stroke:var(--suave)"/>`;
   g += `<path d="${linea(0)}V${y0}H${x0}Z" opacity=".25" style="fill:var(--uso)"/><path d="${linea(0)}" fill="none" stroke-width="2.5" style="stroke:var(--uso)"/>`;
-  if (disp !== null) g += `<line x1="${x0}" x2="${W}" y1="${Y(disp)}" y2="${Y(disp)}" stroke-width="2" stroke-dasharray="7 5" style="stroke:var(--r)"/><text x="${W}" y="${Y(disp) - 6}" text-anchor="end" style="fill:var(--r-letra)">Disponibles ${disp}</text>`;
+  let d = '', antes = null;
+  for (let i = 0; i < n; i++) { const v = hay(i); if (v !== null) d += (antes === null ? `M${X(i).toFixed(1)} ${Y(v).toFixed(1)}` : v === antes ? '' : 'V' + Y(v).toFixed(1)) + 'H' + X(i + 1).toFixed(1); antes = v; }
+  if (d) g += `<path d="${d}" fill="none" stroke-width="2" stroke-dasharray="7 5" style="stroke:var(--r)"/>`;
   cv.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Pico de ${plural(S.pico, 'bus', 'buses')} a la vez" font-size="${f}" style="fill:var(--suave)">${g}</svg>`);
 }
 function pintar() {
   const tv = matchMedia('(min-width:900px) and (orientation:landscape)').matches;
-  const top = S.franjas.reduce((m, f) => (f.buses > (m?.buses ?? 0) ? f : m), null), sin = [...new Set(S.franjas.flatMap(f => f.sin_dato))], faltan = disp === null ? 0 : S.pico - disp;
+  const top = S.franjas.reduce((m, f) => (f.buses > (m?.buses ?? 0) ? f : m), null), sin = [...new Set(S.franjas.flatMap(f => f.sin_dato))], todo = rato(INICIO, INICIO + S.curva.length), faltan = Math.max(0, ...S.franjas.map(f => rato(enMin(f.desde), enMin(f.hasta)).faltan));
   // En televisor el resumen va en la franja del título, para dejarle más alto a la tabla.
   const lugar = tv ? document.querySelector('header') : document.querySelector('main');
   if (id('resp').parentElement !== lugar) lugar.insertBefore(id('resp'), tv ? id('tema') : id('fr'));
   id('num').textContent = S.pico;
-  id('que').innerHTML = (top ? `${S.pico === 1 ? 'bus necesario' : 'buses a la vez'}, de ${h(top.desde)} a ${h(top.hasta)}` : 'No se necesitan buses confirmados en las próximas 4 horas')
-    + (S.pico_posible > S.pico ? `<small>${ic('duda')}Hasta ${S.pico_posible} si los vuelos por definir usan bus.</small>` : '') + (sin.length ? `<small>${ic('alerta')}Falta leer pasajeros de ${sin.slice(0, 5).map(esc).join(', ')}${sin.length > 5 ? ` y ${sin.length - 5} más` : ''}. No están sumados.</small>` : '');
-  id('estado').className = 'estado ' + (faltan > 0 ? 'r' : 'v'); id('estado').innerHTML = disp === null ? '' : faltan > 0 ? ic('alerta') + (faltan === 1 ? 'Falta 1' : 'Faltan ' + faltan) : ic('bien') + 'Alcanzan';
-  id('fr').innerHTML = S.franjas.map(f => `<div class="fr ${disp === null ? '' : color(f.buses)}">${disp === null ? '' : ic(DE_COLOR[color(f.buses)])}<p>${h(f.desde)} a ${h(f.hasta)}</p><b>${f.buses}</b><p>${f.posibles > f.buses ? `${ic('duda')}+${f.posibles - f.buses} ${f.completa ? "por definir" : "o más"}` : f.completa ? (f.buses === 1 ? 'bus' : 'buses') : 'puede subir'}</p></div>`).join('');
+  id('que').innerHTML = (top ? `${S.pico === 1 ? 'bus necesario' : 'buses a la vez'}<small>de ${h(top.desde)} a ${h(top.hasta)}</small>` : 'No se necesitan buses confirmados en las próximas 4 horas')
+    + (S.pico_posible > S.pico ? `<small>${ic('duda')}+${S.pico_posible - S.pico} por definir</small>` : '') + (sin.length ? `<small>${ic('alerta')}Sin pax: ${sin.length === 1 ? esc(sin[0]) : sin.length + ' vuelos'}</small>` : '');
+  id('estado').className = 'estado ' + (faltan > 0 ? 'r' : 'v'); id('estado').innerHTML = faltan > 0 ? ic('alerta') + (faltan === 1 ? 'Falta 1' : 'Faltan ' + faltan) : todo.d === null ? '' : ic('bien') + 'Alcanzan';
+  id('fr').innerHTML = S.franjas.map(f => ({ f, r: rato(enMin(f.desde), enMin(f.hasta)) })).map(({ f, r }) => `<div class="fr ${r.d === null ? '' : r.c}">${r.d === null ? '' : ic(DE_COLOR[r.c])}<p>${h(f.desde)} a ${h(f.hasta)}</p><div><b>${f.buses}</b><span><p>${f.posibles > f.buses ? `+${f.posibles - f.buses} ${f.completa ? "por definir" : "o más"}` : f.completa ? (f.buses === 1 ? 'bus' : 'buses') : 'puede subir'}</p>${r.d === null ? '' : `<p class="hay">${r.faltan ? (r.faltan === 1 ? 'Falta 1' : 'Faltan ' + r.faltan) : plural(r.d, 'disponible', 'disponibles')}</p>`}</span></div></div>`).join('');
   const corta = tv && S.renglones.length > 14, min = t => Date.parse(t + 'Z') / 6e4;
   const armar = minutos => {
     const K = minutos ? S.columnas.slice(0, minutos / 10) : S.columnas, limite = min(K.at(-1).hora) + 10;
@@ -151,7 +165,7 @@ function pintar() {
   id('graf').classList.toggle('dos', dos);
   id('cu').innerHTML = V.length ? partes.map((p, i) => cuadricula(p, dudas, K, tv, i === partes.length - 1)).join('') : `<div class="caja">Ningún vuelo ocupa buses ${corta ? 'antes de las ' + new Date(limite * 6e4).toISOString().slice(11, 16) : 'en las próximas 4 horas'}.</div>`;
   const m = c => `<span class="muestra" style="background:var(--${c})"></span>`;
-  id('ley').innerHTML = `${corta ? `<b>La tabla va hasta las ${new Date(limite * 6e4).toISOString().slice(11, 16)}.</b> Después hay ${plural(S.renglones.length - V.length, 'vuelo más', 'vuelos más')}, contados en las franjas. ` : ''}Cada cuadro son 10 minutos y dice cuántos buses ocupa el vuelo. El total es el máximo al mismo tiempo${dos ? ', con llegadas y salidas' : ''}.${disp === null ? '' : `${m('v')}Hay holgura${m('a')}Más del 65 % en uso${m('r')}No alcanzan`}${dudas ? `${m('raya')}Por definir, no suma.` : ''}${tv && V.some(v => v.sentido === 'llegada' && v.hora <= D.ahora) ? ' ✓ Ya llegó.' : ''}${corta ? '' : ' Al final puede subir: faltan salidas de más adelante.'}`;
+  id('ley').innerHTML = `${corta ? `<b>La tabla va hasta las ${new Date(limite * 6e4).toISOString().slice(11, 16)}.</b> Después hay ${plural(S.renglones.length - V.length, 'vuelo más', 'vuelos más')}, contados en las franjas. ` : ''}Cada cuadro son 10 minutos y dice cuántos buses ocupa el vuelo. El total es el máximo al mismo tiempo${dos ? ', con llegadas y salidas' : ''}.${S.curva.every((_, i) => hay(i) === null) ? '' : `${m('v')}Hay holgura${m('a')}Más del 65 % en uso${m('r')}No alcanzan${COND ? ', sin contar Dolphin ni GH' : ''}`}${dudas ? `${m('raya')}Por definir, no suma.` : ''}${tv && V.some(v => v.sentido === 'llegada' && v.hora <= D.ahora) ? ' ✓ Ya llegó.' : ''}${corta ? '' : ' Al final puede subir: faltan salidas de más adelante.'}`;
   if (tv && V.length) {   // el cuadro más grande que quepa a lo alto y a lo ancho, siempre cuadrado
     const cajas = [...document.querySelectorAll('.cuad')], e = getComputedStyle(cajas[0]), alto = cajas[0].clientHeight - parseFloat(e.paddingTop) * 2, ancho = cajas[0].clientWidth - parseFloat(e.paddingLeft) * 2, letras = ANCHO + (V.some(v => v.sentido === 'salida') ? SALA : 0);
     const r = Math.max(...cajas.map(c => c.querySelectorAll('tr').length)), k = K.length; let l = innerHeight * 0.05, f;
@@ -164,21 +178,27 @@ const lista = (vs, definir) => `<div class="caja" style="overflow-x:auto"><table
 const R = filas('remota'), P = filas('por_definir'), C = filas('contacto'), N = filas('nacional_79_80');
 id('remotas').innerHTML = `<h2>En posición remota<small>${plural(R.length, 'vuelo', 'vuelos')}</small></h2>` + (R.length ? lista(R) : '<div class="caja">Ninguno en las próximas 4 horas.</div>');
 id('definir').innerHTML = P.length ? `<h2>${P.some(regreso) ? 'Sin posición o regreso' : 'Sin posición todavía'}<small>${plural(P.length, 'vuelo', 'vuelos')}</small></h2>` + lista(P, true) : '';
-id('pie').innerHTML = `<p>Un bus por cada 50 pasajeros reservados; si la llegada ya despegó, aceptados.</p><p>Llegadas: el bus se cuenta desde 5 minutos antes hasta 25 después. Salidas: desde 50 minutos antes, 25 minutos por bus, y cada uno sale 5 minutos después del anterior.</p>${P.some(regreso) ? '<p>Regreso: el avión volvió a la posición. Se muestran los pasajeros del vuelo original y no se suman, porque el CIO no dice si bajan.</p>' : ''}<p>No usan bus: ${plural(C.length, 'vuelo', 'vuelos')} en contacto${N.length ? ` y ${plural(N.length, 'nacional', 'nacionales')} en la 79 o la 80` : ''}.</p>`;
+id('pie').innerHTML = `${COND ? '<p>Conductores en turno: los de GRUPO_BUSES en la programación de tracking, sin DCOL ni DB38. No incluye los de Dolphin ni GH, y todavía no descuenta ausencias ni menú, ni suma horas extra.</p>' : ''}<p>Un bus por cada 50 pasajeros reservados; si la llegada ya despegó, aceptados.</p><p>Llegadas: el bus se cuenta desde 5 minutos antes hasta 25 después. Salidas: desde 50 minutos antes, 25 minutos por bus, y cada uno sale 5 minutos después del anterior.</p>${P.some(regreso) ? '<p>Regreso: el avión volvió a la posición. Se muestran los pasajeros del vuelo original y no se suman, porque el CIO no dice si bajan.</p>' : ''}<p>No usan bus: ${plural(C.length, 'vuelo', 'vuelos')} en contacto${N.length ? ` y ${plural(N.length, 'nacional', 'nacionales')} en la 79 o la 80` : ''}.</p>`;
+const SIN_PROG = COND?.indexOf(null) ?? -1;   // primer minuto sin programación de conductores
 const VIEJOS = D.filas.filter(f => f.viejo);
 function vigencia() {
   const min = Math.round((Date.now() - Date.parse(D.ahora + ':00-05:00')) / 6e4);
   const av = (min > 40 ? `<div class="alerta">No está al día: estos datos son de las ${h(D.ahora)} del ${dia(D.ahora)}.</div>` : '')
     + (Date.parse(D.ahora) - Date.parse(D.cio_leido) > 30 * 6e4 ? `<div class="alerta">El CIO no se actualiza desde las ${h(D.cio_leido)}. Las posiciones pueden haber cambiado.</div>` : '')
+    + (COND ? '' : '<div class="alerta">No llegaron los conductores programados.</div>')
+    + (SIN_PROG >= 0 ? `<div class="alerta">Falta la programación de conductores del ${dia(new Date((INICIO + SIN_PROG) * 6e4).toISOString())}.</div>` : '')
     + (VIEJOS.length ? `<div class="alerta">FM no respondió para ${plural(VIEJOS.length, 'vuelo', 'vuelos')}. Sus pasajeros, en amarillo, se leyeron desde las ${h(VIEJOS.map(f => f.leido).sort()[0])}.</div>` : '');
   if (id('aviso').innerHTML !== av) { id('aviso').innerHTML = av; pintar(); }
 }
-id('nd').value = disp ?? '';
+id('nd').value = operativos ?? '';
 let tecla = 0;
-id('nd').addEventListener('input', e => { tecla = Date.now(); const v = e.target.value.trim(); disp = /^\d{1,3}$/.test(v) ? Number(v) : null; guardar('buses_disponibles', disp); pintar(); });
+id('nd').addEventListener('input', e => { tecla = Date.now(); const v = e.target.value.trim(); operativos = /^\d{1,3}$/.test(v) ? Number(v) : null; guardar('buses_operativos', operativos); pintar(); });
 const rotulo = () => { id('tema').innerHTML = ic(tema); id('tema').title = 'Tema: ' + tema; id('tema').setAttribute('aria-label', 'Tema: ' + tema + '. Cambiar'); };
 id('tema').addEventListener('click', () => { tema = { 'automático': 'claro', claro: 'oscuro', oscuro: 'automático' }[tema]; guardar('tema', tema === 'automático' ? null : tema); ponerTema(); rotulo(); });
 oscuro.addEventListener('change', ponerTema);
+// La hora actual de Bogotá y 4 horas después.
+const reloj = () => [['de', 0], ['a', S.curva.length]].forEach(([k, m]) => { id(k).textContent = new Date(Date.now() + m * 6e4).toLocaleTimeString('es-CO', { timeZone: 'America/Bogota', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); });
+reloj(); setInterval(reloj, 1000);
 rotulo(); pintar(); vigencia(); setInterval(vigencia, 60000); addEventListener('resize', pintar);
 if (location.protocol === 'https:') setInterval(() => { if (navigator.onLine && Date.now() - tecla > 60000) location.reload(); }, 120000);   // trae los datos nuevos sola
 </script></body></html>

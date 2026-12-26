@@ -2,7 +2,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { armarLista, leerPosiciones } from './regla.js';
 import { ponerSalas, unir } from './memoria.js';
-import { simultaneidad } from './simultaneidad.js';
+import { HORIZONTE, simultaneidad } from './simultaneidad.js';
+import { porMinuto } from './conductores.js';
 const de = r => new URL(r, import.meta.url), leer = (r, si) => (existsSync(de(r)) ? JSON.parse(readFileSync(de(r), 'utf8')) : si);
 const v = leer('datos/vuelos.json'), anterior = leer('datos/anterior.json', { vuelos: [], salas: [], usuarios: [] });
 const partes = ['pasajeros_1', 'pasajeros_2'].map(n => leer(`datos/${n}.json`)).filter(Boolean);
@@ -15,6 +16,7 @@ lista.fm_intento = existsSync(de('datos/estado_fm.json')) ? v.ahora : anterior.f
 lista.opain_leido = opain?.leido ?? anterior.opain_leido ?? null;
 lista.usuarios_fm = leer('datos/estado_fm.json', anterior.usuarios);
 lista.sim = simultaneidad(lista);
+lista.sim.conductores = porMinuto(lista.ahora, leer('datos/conductores.json', null), HORIZONTE);
 const html = readFileSync(de('pantalla.html'), 'utf8').replace('/*DATOS*/null', () => JSON.stringify(lista).replace(/</g, '\\u003c'));
 writeFileSync(de('LISTA_3_HORAS.html'), html);
 const n = c => lista.filas.filter(f => f.clase === c).length;
