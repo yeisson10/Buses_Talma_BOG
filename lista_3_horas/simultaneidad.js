@@ -37,7 +37,7 @@ export function simultaneidad({ ahora, filas }, p = TIEMPOS) {
   const columnas = [];
   for (let t = Math.floor(a0 / PASO) * PASO; t < fin; t += PASO) columnas.push({ hora: texto(t), buses: maximo(t, t + PASO, 0), posibles: maximo(t, t + PASO, 1) });
   const c0 = min(columnas[0].hora);
-  const renglones = vuelos.map(v => ({ sentido: v.sentido, vuelo: v.vuelo, ciudad: v.ciudad, hora: v.hora, posicion: v.posicion, pasajeros: v.pasajeros ?? null, leido: v.leido ?? null, viejo: v.viejo ?? false, clase: v.clase, buses: v.buses,
+  const renglones = vuelos.map(v => ({ sentido: v.sentido, vuelo: v.vuelo, ciudad: v.ciudad, hora: v.hora, posicion: v.posicion, sala: v.sala || null, pasajeros: v.pasajeros ?? null, leido: v.leido ?? null, viejo: v.viejo ?? false, clase: v.clase, buses: v.buses,
     ocupa: columnas.map((_, i) => contarTramo(v.tramos, Math.max(a0, c0 + i * PASO), Math.min(fin, c0 + (i + 1) * PASO))), espacio: v.espacio }))
     .filter(v => v.ocupa.some(Boolean) || (v.buses === null && v.espacio[0] < fin && v.espacio[1] > a0)).map(({ espacio, ...v }) => v)
     .sort((x, y) => (x.sentido === y.sentido ? (x.hora < y.hora ? -1 : 1) : x.sentido === 'llegada' ? -1 : 1));

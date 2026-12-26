@@ -10,6 +10,8 @@ const nuevas = partes.flatMap(p => p.vuelos.map(x => ({ leido: p.leido, ...x }))
 for (const k of ['vuelos', 'vuelos_cerca']) v[k] = ponerSalas(v[k] ?? [], salas, anterior.salas ?? [], v.ahora);
 const vuelos = unir([...v.vuelos, ...v.vuelos_cerca], nuevas, anterior.vuelos, v.ahora);
 const lista = armarLista(v, { leido: vuelos.map(x => x.leido).sort().at(-1) ?? null, vuelos }, leerPosiciones(readFileSync(de('datos/posiciones.csv'), 'utf8')));
+// Solo lo escribe la lectura de FM: si existe, en esta corrida se intentó leer.
+lista.fm_intento = existsSync(de('datos/estado_fm.json')) ? v.ahora : anterior.fm_intento ?? null;
 lista.usuarios_fm = leer('datos/estado_fm.json', anterior.usuarios);
 lista.sim = simultaneidad(lista);
 const html = readFileSync(de('pantalla.html'), 'utf8').replace('/*DATOS*/null', () => JSON.stringify(lista).replace(/</g, '\\u003c'));

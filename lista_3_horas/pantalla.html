@@ -34,15 +34,15 @@ main{padding:14px;display:grid;gap:14px;max-width:1180px;margin:0 auto}main>*,se
 .fr.v{border-color:var(--v)}.fr.a{border-color:var(--a)}.fr.r{border-color:var(--r)}.fr.r b{color:var(--r-letra)}
 #cu{display:flex;flex-direction:column;gap:12px}.cuad{overflow-x:auto}
 .cuad table{border-collapse:separate;border-spacing:2px;table-layout:fixed;width:1px;--l:22px;--f:12px}.cuad th,.cuad td{padding:0;height:var(--l);line-height:var(--l);font-size:var(--f);font-weight:400;text-align:left;white-space:nowrap;overflow:hidden}
-.cuad col.q{width:var(--l)}.cuad .kh{width:calc(var(--f)*5.6)}.cuad .kv{width:calc(var(--f)*4.3)}.cuad .kc{width:calc(var(--f)*8.2)}.cuad .kp{width:calc(var(--f)*3.9)}.cuad .kx{width:calc(var(--f)*3.9)}
+.cuad col.q{width:var(--l)}.cuad .kh{width:calc(var(--f)*5.6)}.cuad .kv{width:calc(var(--f)*4.3)}.cuad .kc{width:calc(var(--f)*8.2)}.cuad .kp{width:calc(var(--f)*3.9)}.cuad .kx{width:calc(var(--f)*3.9)}.cuad .ks{width:calc(var(--f)*3.6)}
 .cuad td.q{border-radius:3px;background:var(--celda);text-align:center;font-weight:600;font-size:calc(var(--l)*.6);color:var(--suave)}
 .cuad td.o{background:var(--uso);color:var(--uso-t)}.cuad td.v{background:var(--v);color:var(--v-t)}.cuad td.a{background:var(--a);color:var(--a-t)}.cuad td.r{background:var(--r);color:var(--r-t)}.cuad td.d{background:repeating-linear-gradient(45deg,var(--raya) 0 3px,var(--celda) 3px 6px);color:var(--texto)}
 .cuad .g th{font-weight:600;color:var(--marca);overflow:visible}.cuad .g .s{color:var(--suave);font-weight:400}.cuad .vu,.cuad .po{font-weight:600}.cuad .po{color:var(--marca)}.cuad .n{text-align:right;padding-right:6px}.cuad .to th{font-weight:700;font-size:calc(var(--f)*.94);overflow:visible}
 .ley{margin:8px 0 0;font-size:13px;color:var(--suave)}.muestra{display:inline-block;width:12px;height:12px;border-radius:2px;margin:0 5px 0 12px;vertical-align:-1px}
 #cv svg{display:block;width:100%}
-.lista{width:100%;border-collapse:collapse;font-size:14px}.lista th,.lista td{text-align:left;padding:8px 4px;border-top:1px solid var(--borde)}.lista th{border:0;font-size:12px;color:var(--suave);font-weight:600}.lista .n{text-align:right}.lista b{color:var(--marca)}
+.lista{width:100%;border-collapse:collapse;font-size:14px}.lista th,.lista td{text-align:left;padding:8px 4px;border-top:1px solid var(--borde)}.lista th{border:0;font-size:12px;color:var(--suave);font-weight:600}.lista .n{text-align:right}.lista b{color:var(--marca)}.lista td small{display:block;font-size:12px;color:var(--suave);white-space:nowrap}
 footer{font-size:13px;color:var(--suave)}footer p{margin:0 0 4px}
-@media(max-width:899px),(orientation:portrait){.cuad .kc,.cuad .kp,.cuad .kx{width:0}.cuad .dt{display:none}.cuad col.dt{display:none}}
+@media(max-width:899px),(orientation:portrait){.cuad .kc,.cuad .kp,.cuad .ks,.cuad .kx{width:0}.cuad .dt{display:none}.cuad col.dt{display:none}}
 @media(min-width:600px){.franjas{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}}
 /* Televisor y pantallas anchas: todo en una sola vista. Medidas en vh para leer de lejos. */
 @media(min-width:900px) and (orientation:landscape){
@@ -97,13 +97,14 @@ id('sub').textContent = `Actualizado ${h(D.ahora)} del ${dia(D.ahora)}. CIO ${h(
 id('resp').innerHTML = '<div class="num" id="num"></div><div class="que" id="que" aria-live="polite"></div><div class="estado" id="estado"></div><div class="disp"><label for="nd">Buses disponibles<br>con conductor</label><input id="nd" type="number" min="0" max="200" inputmode="numeric" placeholder="–"></div>';
 
 // En televisor, con más de 14 vuelos, la tabla detalla la próxima hora y media; si aun así la letra queda pequeña, la próxima hora.
-const DETALLE = [90, 60], ANCHO = 23.8, LETRA = 0.0155;
+const DETALLE = [90, 60], ANCHO = 23.8, SALA = 3.6, LETRA = 0.0155;
 function cuadricula(grupos, dudas, K, tv, totales = true) {
+  const sala = grupos.some(([s]) => s === 'salida'), col = t => (sala ? t : '');   // la columna de la sala solo va donde hay salidas
   const horas = K.map((c, i) => `<th class="q" style="overflow:visible">${/[03]0$/.test(h(c.hora)) && i < K.length - 1 ? h(c.hora) : ''}</th>`).join('');
-  const cuerpo = grupos.map(([sentido, vs], g) => `<tr class="g"><th>${ic(sentido)}${sentido === 'llegada' ? 'Llegadas' : 'Salidas'}</th><th></th><th class="s dt">${sentido === 'llegada' ? 'Desde' : 'Hacia'}</th><th class="s dt">${ic('lugar')}Pos.</th><th class="s n dt">${ic('persona')}Pax</th>${g ? K.map(() => '<th></th>').join('') : horas}</tr>` + vs.map(v =>
-    `<tr><td>${v.sentido === 'llegada' && v.hora <= D.ahora ? (tv ? '✓ ' : 'llegó ') : ''}${h(v.hora)}</td><td class="vu">${esc(v.vuelo)}</td><td class="dt">${ciudad(v.ciudad)}</td><td class="po dt">${esc(v.posicion) || '–'}</td><td class="n dt${v.viejo ? ' vj' : ''}">${v.pasajeros ?? 'Falta'}</td>${v.ocupa.slice(0, K.length).map((n, i) => `<td class="q ${n ? (v.clase === 'remota' ? color(K[i].buses) : 'd') : ''}">${n || ''}</td>`).join('')}</tr>`).join('')).join('');
-  const pie = (t, k, c) => `<tr class="to"><th colspan="2">${t}</th><th class="dt"></th><th class="dt"></th><th class="dt"></th>${K.map(x => `<td class="q ${c && x[k] ? color(x[k]) : ''}">${x[k]}</td>`).join('')}</tr>`;
-  return `<div class="caja cuad"><table><colgroup><col class="kh"><col class="kv"><col class="kc dt"><col class="kp dt"><col class="kx dt">${K.map(() => '<col class="q">').join('')}</colgroup><tbody>${cuerpo}${totales ? pie('Buses confirmados', 'buses', true) + (dudas ? pie('Si todos van a remota', 'posibles') : '') : ''}</tbody></table></div>`;
+  const cuerpo = grupos.map(([sentido, vs], g) => `<tr class="g"><th>${ic(sentido)}${sentido === 'llegada' ? 'Llegadas' : 'Salidas'}</th><th></th><th class="s dt">${sentido === 'llegada' ? 'Desde' : 'Hacia'}</th><th class="s dt">${ic('lugar')}Pos.</th>${col(`<th class="s dt">${sentido === 'salida' ? 'Sala' : ''}</th>`)}<th class="s n dt">${ic('persona')}Pax</th>${g ? K.map(() => '<th></th>').join('') : horas}</tr>` + vs.map(v =>
+    `<tr><td>${v.sentido === 'llegada' && v.hora <= D.ahora ? (tv ? '✓ ' : 'llegó ') : ''}${h(v.hora)}</td><td class="vu">${esc(v.vuelo)}</td><td class="dt">${ciudad(v.ciudad)}</td><td class="po dt">${esc(v.posicion) || '–'}</td>${col(`<td class="po dt">${v.sentido === 'salida' ? esc(v.sala) || '–' : ''}</td>`)}<td class="n dt${v.viejo ? ' vj' : ''}">${v.pasajeros ?? 'Falta'}</td>${v.ocupa.slice(0, K.length).map((n, i) => `<td class="q ${n ? (v.clase === 'remota' ? color(K[i].buses) : 'd') : ''}">${n || ''}</td>`).join('')}</tr>`).join('')).join('');
+  const pie = (t, k, c) => `<tr class="to"><th colspan="2">${t}</th>${col('<th class="dt"></th>')}<th class="dt"></th><th class="dt"></th><th class="dt"></th>${K.map(x => `<td class="q ${c && x[k] ? color(x[k]) : ''}">${x[k]}</td>`).join('')}</tr>`;
+  return `<div class="caja cuad"><table><colgroup><col class="kh"><col class="kv"><col class="kc dt"><col class="kp dt">${col('<col class="ks dt">')}<col class="kx dt">${K.map(() => '<col class="q">').join('')}</colgroup><tbody>${cuerpo}${totales ? pie('Buses confirmados', 'buses', true) + (dudas ? pie('Si todos van a remota', 'posibles') : '') : ''}</tbody></table></div>`;
 }
 function curva(tv) {
   const cv = id('cv'); cv.innerHTML = '<h2>Buses ocupados</h2>'; if (!cv.offsetParent) return;
@@ -140,7 +141,7 @@ function pintar() {
     const opciones = !g1 ? [mitad(g0)] : [[[g0], [g1]], [...mitad(g0), [g1]], [[g0], ...mitad(g1)]];
     return opciones.map(partes => {
       const n = partes.length, w = (id('cu').clientWidth - innerWidth * 0.01 * (n - 1)) / n - innerWidth * 0.024, filas = Math.max(...partes.map((p, i) => p[0][1].length + (i === n - 1 ? 3 : 1)));
-      return { K, V, limite, partes, f: Math.min((id('cu').clientHeight - innerHeight * 0.024) / filas - 2, (w - 14 - 2 * K.length) / (ANCHO * 0.8 + K.length)) * 0.8 };
+      return { K, V, limite, partes, f: Math.min((id('cu').clientHeight - innerHeight * 0.024) / filas - 2, (w - 14 - 2 * K.length) / ((ANCHO + SALA) * 0.8 + K.length)) * 0.8 };
     }).reduce((x, y) => (y.f > x.f * 1.03 ? y : x));
   };
   id('graf').classList.toggle('dos', corta);
@@ -152,14 +153,14 @@ function pintar() {
   const m = c => `<span class="muestra" style="background:var(--${c})"></span>`;
   id('ley').innerHTML = `${corta ? `<b>La tabla va hasta las ${new Date(limite * 6e4).toISOString().slice(11, 16)}.</b> Después hay ${plural(S.renglones.length - V.length, 'vuelo más', 'vuelos más')}, contados en las franjas. ` : ''}Cada cuadro son 10 minutos y dice cuántos buses ocupa el vuelo. El total es el máximo al mismo tiempo${dos ? ', con llegadas y salidas' : ''}.${disp === null ? '' : `${m('v')}Hay holgura${m('a')}Más del 65 % en uso${m('r')}No alcanzan`}${dudas ? `${m('raya')}Sin posición, no suma.` : ''}${tv && V.some(v => v.sentido === 'llegada' && v.hora <= D.ahora) ? ' ✓ Ya llegó.' : ''}${corta ? '' : ' Al final puede subir: faltan salidas de más adelante.'}`;
   if (tv && V.length) {   // el cuadro más grande que quepa a lo alto y a lo ancho, siempre cuadrado
-    const cajas = [...document.querySelectorAll('.cuad')], e = getComputedStyle(cajas[0]), alto = cajas[0].clientHeight - parseFloat(e.paddingTop) * 2, ancho = cajas[0].clientWidth - parseFloat(e.paddingLeft) * 2;
+    const cajas = [...document.querySelectorAll('.cuad')], e = getComputedStyle(cajas[0]), alto = cajas[0].clientHeight - parseFloat(e.paddingTop) * 2, ancho = cajas[0].clientWidth - parseFloat(e.paddingLeft) * 2, letras = ANCHO + (V.some(v => v.sentido === 'salida') ? SALA : 0);
     const r = Math.max(...cajas.map(c => c.querySelectorAll('tr').length)), k = K.length; let l = innerHeight * 0.05, f;
-    do { l -= 0.5; f = Math.min(l * 0.8, innerHeight * 0.021); } while (l > 6 && ((l + 2) * r + 2 > alto || f * ANCHO + 12 + (l + 2) * k > ancho));
+    do { l -= 0.5; f = Math.min(l * 0.8, innerHeight * 0.021); } while (l > 6 && ((l + 2) * r + 2 > alto || f * letras + 14 + (l + 2) * k > ancho));
     cajas.forEach(c => { const t = c.firstElementChild; t.style.setProperty('--l', l + 'px'); t.style.setProperty('--f', f + 'px'); });
   }
   curva(tv);
 }
-const lista = (vs, definir) => `<div class="caja" style="overflow-x:auto"><table class="lista"><thead><tr><th>Hora</th><th>Vuelo</th><th>Ruta</th><th>Pos.</th><th class="n">Pax</th><th class="n">${definir ? 'Si es remota' : 'Buses'}</th></tr></thead><tbody>${vs.map(f => `<tr><td>${h(f.hora)}</td><td>${esc(f.vuelo)}</td><td>${f.sentido === 'salida' ? 'Sale a' : 'Llega de'} ${ciudad(f.ciudad)}</td><td><b>${esc(f.posicion) || '–'}</b></td><td class="n${f.viejo ? ' vj' : ''}">${f.pasajeros ?? 'Falta'}</td><td class="n"><b>${f.buses ?? '–'}</b></td></tr>`).join('')}</tbody></table></div>`;
+const lista = (vs, definir) => `<div class="caja" style="overflow-x:auto"><table class="lista"><thead><tr><th>Hora</th><th>Vuelo</th><th>Ruta</th><th>Pos.</th><th class="n">Pax</th><th class="n">${definir ? 'Si es remota' : 'Buses'}</th></tr></thead><tbody>${vs.map(f => `<tr><td>${h(f.hora)}</td><td>${esc(f.vuelo)}</td><td>${f.sentido === 'salida' ? 'Sale a' : 'Llega de'} ${ciudad(f.ciudad)}</td><td><b>${esc(f.posicion) || '–'}</b>${f.sentido === 'salida' && f.sala ? `<small>Sala ${esc(f.sala)}</small>` : ''}</td><td class="n${f.viejo ? ' vj' : ''}">${f.pasajeros ?? 'Falta'}</td><td class="n"><b>${f.buses ?? '–'}</b></td></tr>`).join('')}</tbody></table></div>`;
 const R = filas('remota'), P = filas('por_definir'), C = filas('contacto'), N = filas('nacional_79_80');
 id('remotas').innerHTML = `<h2>En posición remota<small>${plural(R.length, 'vuelo', 'vuelos')}</small></h2>` + (R.length ? lista(R) : '<div class="caja">Ninguno en las próximas 4 horas.</div>');
 id('definir').innerHTML = P.length ? `<h2>Sin posición todavía<small>${plural(P.length, 'vuelo', 'vuelos')}</small></h2>` + lista(P, true) : '';

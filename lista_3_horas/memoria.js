@@ -2,13 +2,13 @@
 // La memoria es la propia página publicada: solo tiene vuelos y cantidades.
 import { clave } from './regla.js';
 const min = t => Date.parse(t + 'Z') / 6e4;
-export const MEMORIA = { vence: 240, cambio_hora: 360, urgente: 60, repetir_lejano: 40, viejo_urgente: 35, viejo_lejano: 75, fallas: 3, mirar_sala: 110 };
+export const MEMORIA = { vence: 240, cambio_hora: 360, urgente: 60, repetir_lejano: 40, viejo_urgente: 35, viejo_lejano: 75, fallas: 3, mirar_sala: 110, cada_fm: 13 };
 export const EN_VUELO = ['DEP', 'ON', 'IN', 'ARR'];
 const HORA = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/, entero = n => Number.isInteger(n) && n >= 0 && n < 1000;
 
 /** Saca de la página publicada lo que se había leído. Si no se entiende, no hay memoria. */
 export function leerPagina(html) {
-  const vacia = { vuelos: [], salas: [], usuarios: [] };
+  const vacia = { vuelos: [], salas: [], usuarios: [], fm_intento: null };
   try {
     const d = JSON.parse(html.match(/^const D = (\{.*\});?\s*$/m)[1]);
     return {
@@ -16,6 +16,7 @@ export function leerPagina(html) {
         .map(f => ({ sentido: f.sentido, vuelo: f.vuelo, hora: f.hora, reservados: f.reservados, aceptados: f.aceptados, leido: f.leido ?? d.fm_leido, cerrado: f.cerrado === true })),
       salas: d.filas.filter(f => /^[A-Z0-9]{1,5}$/.test(f.sala ?? '') && HORA.test(f.sala_leida ?? '')).map(f => ({ sentido: f.sentido, vuelo: f.vuelo, hora: f.hora, sala: f.sala, leido: f.sala_leida })),
       usuarios: (Array.isArray(d.usuarios_fm) ? d.usuarios_fm : []).map(u => ({ fallas: entero(u.fallas) ? u.fallas : 0, detenido: u.detenido === true })),
+      fm_intento: HORA.test(d.fm_intento ?? '') ? d.fm_intento : null,
     };
   } catch { return vacia; }
 }
@@ -33,6 +34,8 @@ export function elegir(vuelos, anteriores, ahora) {
     return !p || (!p.cerrado && (necesita(v) - min(ahora) <= MEMORIA.urgente || min(ahora) - min(p.leido) >= MEMORIA.repetir_lejano));
   }).sort((a, b) => necesita(a) - necesita(b));
 }
+/** La página se actualiza cada 5 minutos con el CIO; FM se lee cada 15, porque una lectura tarda varios minutos. */
+export const tocaFM = (intento, ahora) => !intento || min(ahora) < min(intento) || min(ahora) - min(intento) >= MEMORIA.cada_fm;
 /** Pone a cada salida su sala: la que se acaba de ver en FM o la que se recordaba. '' = FM todavía no la muestra. */
 export function ponerSalas(vuelos, nuevas, anteriores, ahora) {
   const por = new Map(nuevas.map(x => [clave(x), x]));
