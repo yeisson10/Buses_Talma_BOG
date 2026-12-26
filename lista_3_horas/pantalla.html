@@ -89,7 +89,7 @@ const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${TRAZO[
 const ciudad = c => esc(CIUDAD[c] ?? c), regreso = v => v.sentido === 'llegada' && v.ciudad === 'BOG';
 const guardar = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
 const guardado = () => { try { return localStorage.getItem('buses_operativos') || ''; } catch { return ''; } };
-let operativos = /^\d{1,3}$/.test(guardado()) ? Number(guardado()) : null;
+let operativos = /^0*[1-9]\d{0,2}$/.test(guardado()) ? Number(guardado()) : null;
 // Disponibles en cada minuto: conductores programados y, si se escribió el número de buses operativos, el menor de los dos.
 const COND = S.conductores, enMin = t => Date.parse(t + 'Z') / 6e4, INICIO = enMin(D.ahora);
 const hay = i => !COND ? operativos : COND[i] === null ? null : Math.min(COND[i], operativos ?? Infinity);
@@ -192,7 +192,7 @@ function vigencia() {
 }
 id('nd').value = operativos ?? '';
 let tecla = 0;
-id('nd').addEventListener('input', e => { tecla = Date.now(); const v = e.target.value.trim(); operativos = /^\d{1,3}$/.test(v) ? Number(v) : null; guardar('buses_operativos', operativos); pintar(); });
+id('nd').addEventListener('input', e => { tecla = Date.now(); const v = e.target.value.trim(); operativos = /^0*[1-9]\d{0,2}$/.test(v) ? Number(v) : null; guardar('buses_operativos', operativos); pintar(); });
 const rotulo = () => { id('tema').innerHTML = ic(tema); id('tema').title = 'Tema: ' + tema; id('tema').setAttribute('aria-label', 'Tema: ' + tema + '. Cambiar'); };
 id('tema').addEventListener('click', () => { tema = { 'automático': 'claro', claro: 'oscuro', oscuro: 'automático' }[tema]; guardar('tema', tema === 'automático' ? null : tema); ponerTema(); rotulo(); });
 oscuro.addEventListener('change', ponerTema);
