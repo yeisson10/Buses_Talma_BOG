@@ -11,11 +11,12 @@ if (pagina && existsSync(pagina)) html = readFileSync(pagina, 'utf8');
 else if (pagina) try { const r = await fetch(`${pagina}?v=${Date.now()}`, { signal: AbortSignal.timeout(20000) }); if (r.ok) html = await r.text(); } catch {}
 const anterior = leerPagina(html);
 writeFileSync(de('datos/anterior.json'), JSON.stringify(anterior, null, 1) + '\n');
-const todos = ponerSalas([...lista.vuelos, ...(lista.vuelos_cerca ?? [])], [], anterior.salas, lista.ahora);
+const opain = existsSync(de('datos/salas_opain.json')) ? JSON.parse(readFileSync(de('datos/salas_opain.json'), 'utf8')) : null;
+const todos = ponerSalas([...lista.vuelos, ...(lista.vuelos_cerca ?? [])], [], anterior.salas, lista.ahora, opain);
 const usaBus = v => ['remota', 'por_definir'].includes(clase(v, P)), usan = todos.filter(usaBus);
 const pasar = ({ sentido, vuelo, ciudad, hora, posicion }) => ({ sentido, vuelo, ciudad, hora, posicion });
-// Al final van las salidas de contacto: solo se mira su sala, y los pasajeros si la sala es de bus.
-const salas = mirarSala(todos.filter(v => !usaBus(v)), lista.ahora).map(v => ({ ...pasar(v), solo_sala: true }));
+// Si OPAIN no respondió, al final van las salidas de contacto: solo se mira su sala, y los pasajeros si la sala es de bus.
+const salas = (opain ? [] : mirarSala(todos.filter(v => !usaBus(v)), lista.ahora)).map(v => ({ ...pasar(v), solo_sala: true }));
 const vuelos = [...elegir(usan.filter(v => !esRegreso(v)), anterior.vuelos, lista.ahora).map(pasar), ...salas];
 const leer = process.env.REINTENTAR === 'true' || tocaFM(anterior.fm_intento, lista.ahora);
 if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `leer=${leer ? 'si' : 'no'}\n`);

@@ -1,6 +1,7 @@
 // Lo que la página recuerda entre corridas: los pasajeros ya leídos y el estado de cada usuario de FM.
 // La memoria es la propia página publicada: solo tiene vuelos y cantidades.
 import { clave, esRegreso, original } from './regla.js';
+import { buscar } from './opain.js';
 const min = t => Date.parse(t + 'Z') / 6e4;
 export const MEMORIA = { vence: 240, cambio_hora: 360, urgente: 60, repetir_lejano: 40, viejo_urgente: 35, viejo_lejano: 75, fallas: 3, mirar_sala: 110, cada_fm: 13 };
 export const EN_VUELO = ['DEP', 'ON', 'IN', 'ARR'];
@@ -8,15 +9,16 @@ const HORA = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/, entero = n => Number.isInteger(n) &&
 
 /** Saca de la página publicada lo que se había leído. Si no se entiende, no hay memoria. */
 export function leerPagina(html) {
-  const vacia = { vuelos: [], salas: [], usuarios: [], fm_intento: null };
+  const vacia = { vuelos: [], salas: [], usuarios: [], fm_intento: null, opain_leido: null };
   try {
     const d = JSON.parse(html.match(/^const D = (\{.*\});?\s*$/m)[1]);
     return {
       vuelos: d.filas.filter(f => entero(f.reservados) && entero(f.aceptados) && HORA.test(f.leido ?? d.fm_leido ?? ''))
         .map(f => ({ sentido: f.sentido, vuelo: f.vuelo, hora: f.hora, reservados: f.reservados, aceptados: f.aceptados, leido: f.leido ?? d.fm_leido, cerrado: f.cerrado === true })),
-      salas: d.filas.filter(f => /^[A-Z0-9]{1,5}$/.test(f.sala ?? '') && HORA.test(f.sala_leida ?? '')).map(f => ({ sentido: f.sentido, vuelo: f.vuelo, hora: f.hora, sala: f.sala, leido: f.sala_leida })),
+      salas: d.filas.filter(f => /^[A-Z0-9]{1,5}$/.test(f.sala ?? '') && HORA.test(f.sala_leida ?? '')).map(f => ({ sentido: f.sentido, vuelo: f.vuelo, hora: f.hora, sala: f.sala, leido: f.sala_leida, ...(f.sala_de === 'OPAIN' ? { de: 'OPAIN' } : {}) })),
       usuarios: (Array.isArray(d.usuarios_fm) ? d.usuarios_fm : []).map(u => ({ fallas: entero(u.fallas) ? u.fallas : 0, detenido: u.detenido === true })),
       fm_intento: HORA.test(d.fm_intento ?? '') ? d.fm_intento : null,
+      opain_leido: HORA.test(d.opain_leido ?? '') ? d.opain_leido : null,
     };
   } catch { return vacia; }
 }
@@ -36,17 +38,20 @@ export function elegir(vuelos, anteriores, ahora) {
 }
 /** La página se actualiza cada 5 minutos con el CIO; FM se lee cada 15, porque una lectura tarda varios minutos. */
 export const tocaFM = (intento, ahora) => !intento || min(ahora) < min(intento) || min(ahora) - min(intento) >= MEMORIA.cada_fm;
-/** Pone a cada salida su sala: la que se acaba de ver en FM o la que se recordaba. '' = FM todavía no la muestra. */
-export function ponerSalas(vuelos, nuevas, anteriores, ahora) {
+/** Pone a cada salida su sala. Manda OPAIN; si no respondió, la última suya que se recuerde, y si no hay, la de FM. '' = todavía sin asignar. */
+export function ponerSalas(vuelos, nuevas, anteriores, ahora, opain = null) {
   const por = new Map(nuevas.map(x => [clave(x), x]));
   return vuelos.map(v => {
-    const s = v.sentido === 'salida' ? por.get(clave(v)) ?? recordado(v, anteriores, ahora) : null;
-    return s ? { ...v, sala: s.sala, sala_leida: s.leido } : v;
+    if (v.sentido !== 'salida') return v;
+    const o = opain && buscar(v, opain.salas);
+    if (o) return { ...v, sala: o.sala, sala_leida: opain.leido, sala_de: 'OPAIN' };
+    const r = recordado(v, anteriores, ahora), s = r?.de === 'OPAIN' ? r : por.get(clave(v)) ?? r;
+    return s ? { ...v, sala: s.sala, sala_leida: s.leido, ...(s.de ? { sala_de: s.de } : {}) } : v;
   });
 }
-/** Salidas que no usan bus por su posición y salen pronto: hay que mirar si abordan por una sala de bus. La sala ya vista se repite cada 40 minutos. */
+/** Salidas que no usan bus por su posición y salen pronto: hay que mirar en FM si abordan por una sala de bus. Solo si OPAIN no respondió. La sala ya vista se repite cada 40 minutos. */
 export function mirarSala(vuelos, ahora) {
-  return vuelos.filter(v => v.sentido === 'salida' && min(v.hora) - min(ahora) <= MEMORIA.mirar_sala && (!v.sala || min(ahora) - min(v.sala_leida) >= MEMORIA.repetir_lejano))
+  return vuelos.filter(v => v.sentido === 'salida' && min(v.hora) - min(ahora) <= MEMORIA.mirar_sala && (!v.sala || v.sala_de !== 'OPAIN' && min(ahora) - min(v.sala_leida) >= MEMORIA.repetir_lejano))
     .sort((a, b) => necesita(a) - necesita(b));
 }
 /** Una lectura por vuelo: la nueva si la hay; si no, la que se recordaba, con su hora. */

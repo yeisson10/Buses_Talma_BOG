@@ -31,14 +31,15 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: "24"
-      - name: Traer los vuelos de TugLog      # en cada corrida, cada 5 minutos
+      - name: Traer los vuelos y las salas    # en cada corrida, cada 5 minutos
         id: vuelos
         env:
           TUGLOG_CONEXION: ${{ secrets.TUGLOG_CONEXION }}
           PAGINA: https://yeisson10.github.io/Buses_Talma_BOG/   # de aquí se recuerda lo ya leído
+          OPAIN_SALIDAS: https://api.eldorado.aero/api/v2/flights/departures
           REINTENTAR: ${{ inputs.reintentar }}
-        run: node lista_3_horas/traer_vuelos.js && node lista_3_horas/preparar.js
-      - name: Leer pasajeros y salas en FM    # cada 15 minutos
+        run: node lista_3_horas/traer_vuelos.js && node lista_3_horas/traer_salas.js && node lista_3_horas/preparar.js
+      - name: Leer pasajeros en FM            # cada 15 minutos
         id: lectura
         if: ${{ steps.vuelos.outputs.leer == 'si' }}
         env:

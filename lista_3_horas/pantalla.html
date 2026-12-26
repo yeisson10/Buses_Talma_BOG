@@ -93,7 +93,7 @@ const color = n => disp === null ? 'o' : n > disp ? 'r' : n > disp * 0.65 ? 'a' 
 const filas = clase => D.filas.filter(f => f.clase === clase && !(f.cerca && f.hora <= D.ahora));
 
 id('tit').textContent = `Simultaneidad de buses, ${h(D.ahora)} a ${h(S.franjas.at(-1).hasta)}`;
-id('sub').textContent = `Actualizado ${h(D.ahora)} del ${dia(D.ahora)}. CIO ${h(D.cio_leido)}, FM ${D.fm_leido ? h(D.fm_leido) : 'sin leer'}.`;
+id('sub').textContent = `Actualizado ${h(D.ahora)} del ${dia(D.ahora)}. CIO ${h(D.cio_leido)}, FM ${D.fm_leido ? h(D.fm_leido) : 'sin leer'}${D.opain_leido ? `, OPAIN ${h(D.opain_leido)}` : ''}.`;
 id('resp').innerHTML = '<div class="num" id="num"></div><div class="que" id="que" aria-live="polite"></div><div class="estado" id="estado"></div><div class="disp"><label for="nd">Buses disponibles<br>con conductor</label><input id="nd" type="number" min="0" max="200" inputmode="numeric" placeholder="–"></div>';
 
 // En televisor, con más de 14 vuelos, la tabla detalla la próxima hora y media; si aun así la letra queda pequeña, la próxima hora.
