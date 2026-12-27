@@ -16,7 +16,7 @@ const ponerTema = () => {
 ponerTema();
 </script>
 <style>
-:root{--fondo:#e6edf5;--caja:#fff;--texto:#1d2a3d;--suave:#4a5970;--marca:#00276c;--borde:#cfdae8;--celda:#e9eff6;--uso:#5f87bd;--uso-t:#fff;--raya:#b9c9de;--v:#5fae6e;--v-t:#0b2a12;--a:#f0bd27;--a-t:#352700;--r:#cc2b2b;--r-t:#fff;--r-letra:#b32020;--v-letra:#23702f;color-scheme:light}
+:root{--fondo:#e6edf5;--caja:#fff;--texto:#1d2a3d;--suave:#4a5970;--marca:#00276c;--borde:#cfdae8;--celda:#e9eff6;--uso:#4f7fc4;--uso-t:#fff;--raya:#b9c9de;--v:#5fae6e;--v-t:#0b2a12;--a:#f0bd27;--a-t:#352700;--r:#cc2b2b;--r-t:#fff;--r-letra:#b32020;--v-letra:#23702f;color-scheme:light}
 :root[data-tema=oscuro]{--fondo:#0b1424;--caja:#142139;--texto:#e9eff8;--suave:#aebdd3;--marca:#a9c8ff;--borde:#2a3b58;--celda:#1e2d49;--uso:#4f7fc4;--uso-t:#fff;--raya:#41577c;--v:#4fa261;--v-t:#04160a;--a:#e6b325;--a-t:#2a1f00;--r:#d53a3a;--r-t:#fff;--r-letra:#ff8f8f;--v-letra:#86d796;color-scheme:dark}
 .ic{width:1.05em;height:1.05em;vertical-align:-.16em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-right:.3em}
 *{box-sizing:border-box}body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.4 "Segoe UI",system-ui,Arial,sans-serif;font-variant-numeric:tabular-nums}
@@ -39,7 +39,7 @@ main{padding:14px;display:grid;gap:14px;max-width:1180px;margin:0 auto}main>*,se
 .cuad td.o{background:var(--uso);color:var(--uso-t)}.cuad td.v{background:var(--v);color:var(--v-t)}.cuad td.a{background:var(--a);color:var(--a-t)}.cuad td.r{background:var(--r);color:var(--r-t)}.cuad td.d{background:repeating-linear-gradient(45deg,var(--raya) 0 3px,var(--celda) 3px 6px);color:var(--texto)}
 .cuad .g th{font-weight:600;color:var(--marca);overflow:visible}.cuad .g .s{color:var(--suave);font-weight:400}.cuad .vu,.cuad .po{font-weight:600}.cuad .po{color:var(--marca)}.cuad .n{text-align:right;padding-right:6px}.cuad .to th{font-weight:700;font-size:calc(var(--f)*.94);overflow:visible}
 .ley{margin:8px 0 0;font-size:13px;color:var(--suave)}.muestra{display:inline-block;width:12px;height:12px;border-radius:2px;margin:0 5px 0 12px;vertical-align:-1px}
-#lado{display:grid;gap:14px;margin-top:14px}#lado svg:not(.ic){display:block;width:100%}#lado>*{min-width:0}#hi h2{display:flex;align-items:center;gap:6px;margin-bottom:2px}#hi button{font:inherit;line-height:1;color:var(--marca);background:none;border:1px solid var(--borde);border-radius:6px;padding:4px 10px;cursor:pointer}#hi button:disabled{opacity:.35;cursor:default}#hi button:first-of-type{margin-left:auto}#hi p{margin:0 0 4px;font-size:14px;color:var(--suave)}
+#lado{display:grid;gap:14px;margin-top:14px}#lado svg:not(.ic){display:block;width:100%}#lado>*{min-width:0}#lado h2{display:flex;align-items:center;gap:6px;margin-bottom:2px}#hi .dia{font:inherit;line-height:1;color:var(--marca);background:none;border:1px solid var(--borde);border-radius:6px;padding:4px 10px;cursor:pointer}#hi .dia:disabled{opacity:.35;cursor:default}#hi .dia:first-of-type{margin-left:auto}#lado p{margin:0 0 6px;font-size:14px;color:var(--suave)}
 .lista{width:100%;border-collapse:collapse;font-size:14px}.lista th,.lista td{text-align:left;padding:8px 4px;border-top:1px solid var(--borde)}.lista th{border:0;font-size:12px;color:var(--suave);font-weight:600}.lista .n{text-align:right}.lista b{color:var(--marca)}.lista td small{display:block;font-size:12px;color:var(--suave);white-space:nowrap}
 footer{font-size:13px;color:var(--suave)}footer p{margin:0 0 4px}
 @media(max-width:899px),(orientation:portrait){.cuad .kc,.cuad .kp,.cuad .ks,.cuad .kx{width:0}.cuad .dt{display:none}.cuad col.dt{display:none}}
@@ -55,7 +55,7 @@ header #resp{flex:1;min-width:0;background:none;border-radius:0;padding:0 0 0 1.
 #resp{flex-wrap:nowrap;gap:0 1.3vw}.num{font-size:7.4vh}.que{font-size:2.6vh;line-height:1.2;flex:none;white-space:nowrap}.que small{font-size:1.75vh}.estado{font-size:4.4vh;white-space:nowrap;margin:0 auto}.disp{font-size:1.9vh}.disp input{font-size:3.2vh;width:9vh}
 .franjas{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.7vw}.fr{padding:.7vh .8vw}.fr p{font-size:1.75vh}.fr b{font-size:4.6vh;line-height:1.1}
 #graf{flex:1;min-height:0;display:flex;gap:1vw}#zona{flex:1;min-width:0;display:flex;flex-direction:column}#cu{flex:1;min-height:0;flex-direction:row;gap:1vw}.cuad{flex:1;overflow:hidden}.cuad .kh{width:calc(var(--f)*4.3)}.cuad .kp{width:calc(var(--f)*3.4)}.cuad .kx{width:calc(var(--f)*3.6)}.ley{font-size:1.65vh;margin:.8vh 0 0}
-#lado{flex:0 0 27%;display:flex;flex-direction:column;gap:1.4vh;margin:0}#lado>*{flex:1;min-height:0;overflow:hidden}.dos #lado{display:none}#lado h2{font-size:2vh}#hi p{font-size:1.75vh}
+#lado{flex:0 0 27%;display:flex;flex-direction:column;gap:1.4vh;margin:0}#lado>*{flex:1;min-height:0;overflow:hidden}.dos #lado{display:none}#lado h2{font-size:2vh}#lado p,.lineas button,.dato{font-size:1.75vh}
 }
 /* Celular: dos franjas por fila, para que quepa "+27 por definir" */
 @media (max-width:480px){.franjas{grid-template-columns:1fr 1fr}}
@@ -67,6 +67,10 @@ header #resp{flex:1;min-width:0;background:none;border-radius:0;padding:0 0 0 1.
 .cifra.r span,.cifra.r b{color:var(--r-letra)}.cifra.v span,.cifra.v b{color:var(--v-letra)}
 @media(max-width:899px),(orientation:portrait){#resp{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;align-items:start}.disp{grid-column:1/-1;border-top:1px solid var(--borde);padding-top:10px;justify-content:space-between}.disp br,.cifra i{display:none}.cifra small .ic{margin-left:0}#que .ic{margin-left:6px}}
 @media(min-width:900px) and (orientation:landscape){#resp{justify-content:space-between}.cifra{grid-template-columns:auto auto;align-items:center;column-gap:.7vw;white-space:nowrap}.cifra span{font-size:2.3vh;align-self:end}.cifra b{grid-area:1/1/3/2;font-size:7.4vh;line-height:1}.cifra small{font-size:1.75vh;align-self:start}.cifra.estado{margin:0}.cifra.estado span{align-self:center;font-size:3.8vh}.cifra.estado b{grid-area:auto;font-size:5.4vh}.cifra.estado small{grid-column:1/-1;font-weight:400;text-align:center}}
+/* Gráficas: botones para poner y quitar líneas, y el dato al pasar el cursor */
+#lado>.caja{position:relative}.lineas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.lineas button{font:inherit;font-size:13px;line-height:1.2;display:flex;align-items:center;gap:6px;padding:4px 9px;border-radius:6px;border:1px solid var(--borde);background:none;color:var(--suave);cursor:pointer}
+.lineas button[aria-pressed=true]{background:var(--celda);border-color:var(--suave);color:var(--texto);font-weight:600}.lineas i{width:16px;height:0;border-top:3px solid var(--texto)}.lineas .l-nec{height:10px;border:0;border-radius:2px;background:var(--uso)}.lineas .l-def{border-top:2px dashed var(--suave)}.lineas button[aria-pressed=false] i{opacity:.4}
+.gr{touch-action:pan-y}.dato{position:absolute;z-index:2;pointer-events:none;display:grid;gap:1px;padding:7px 10px;border-radius:6px;background:var(--caja);border:1px solid var(--suave);color:var(--texto);font-size:13px;line-height:1.35;white-space:nowrap}.dato[hidden]{display:none}#lado .mal{color:var(--r-letra);font-weight:700}.dato .bien{color:var(--v-letra);font-weight:700}
 </style></head><body>
 <header><div><h1>SIMULTANEIDAD DE BUSES <span><time id="de"></time> a <time id="a"></time></span></h1><p id="sub"></p></div><button id="tema" type="button"></button></header>
 <main><div id="aviso"></div><div id="resp" class="caja"></div><div class="franjas" id="fr"></div>
@@ -123,20 +127,57 @@ function cuadricula(grupos, dudas, K, tv, totales = true) {
   const pie = (t, k, c) => `<tr class="to"><th colspan="2">${t}</th>${col('<th class="dt"></th>')}<th class="dt"></th><th class="dt"></th><th class="dt"></th>${K.map(x => `<td class="q ${c && x[k] ? color(x) : ''}">${x[k]}</td>`).join('')}</tr>`;
   return `<div class="caja cuad"><table><colgroup><col class="kh"><col class="kv"><col class="kc dt"><col class="kp dt">${col('<col class="ks dt">')}<col class="kx dt">${K.map(() => '<col class="q">').join('')}</colgroup><tbody>${cuerpo}${totales ? pie('Se necesitan', 'buses', true) + (dudas ? pie('Si todos usan bus', 'posibles') : '') : ''}</tbody></table></div>`;
 }
+// Las dos gráficas usan el mismo dibujo. Cada una recuerda qué líneas se dejaron a la vista.
+const LINEAS = [['nec', 'Se necesitan'], ['hay', 'Hay'], ['def', 'Si todos usan bus']];
+const VISTAS = Object.fromEntries(['cv', 'hi'].map(k => { let v = null; try { v = localStorage.getItem('lineas_' + k); } catch {} const s = (v ?? '').split(',').filter(x => LINEAS.some(l => l[0] === x)); return [k, new Set(s.length ? s : ['nec', 'hay'])]; }));
+const enRojo = k => VISTAS[k].has("nec") && VISTAS[k].has("hay");
+const reloj24 = m => new Date(m * 6e4).toISOString().slice(11, 16);
+const saldo = (nec, hay) => (nec > hay ? `${nec - hay === 1 ? 'Falta' : 'Faltan'} ${nec - hay}` : `${hay - nec === 1 ? 'Sobra' : 'Sobran'} ${hay - nec}`);
+/** puntos: [minuto inicial, minuto final, se necesitan, si todos usan bus, hay], en minutos desde m0. */
+function grafica(k, { titulo, nota, puntos, m0, total, marcas, alto, otra }, tv) {
+  const caja = id(k), ver = VISTAS[k], si = x => ver.has(x);
+  caja.innerHTML = `<h2>${titulo}</h2><p>${nota}</p><div class="lineas" role="group" aria-label="Qué ver en la gráfica">${LINEAS.map(([x, t]) => `<button type="button" data-l="${x}" aria-pressed="${si(x)}"><i class="l-${x}"></i>${t}</button>`).join('')}</div>`;
+  caja.querySelectorAll('.lineas button').forEach(b => b.addEventListener('click', () => {
+    const x = b.dataset.l; if (si(x) && ver.size === 1) return;   // siempre queda al menos una línea
+    si(x) ? ver.delete(x) : ver.add(x); guardar('lineas_' + k, [...ver].join(',')); otra(tv); id(k).querySelector(`[data-l=${x}]`).focus();
+  }));
+  if (!caja.offsetParent || !puntos.length) return;
+  const est = getComputedStyle(caja), margen = parseFloat(est.paddingLeft), W = caja.clientWidth - margen * 2, f = tv ? innerHeight * 0.017 : 12;
+  const H = tv ? caja.clientHeight - [...caja.children].reduce((s, e) => s + e.offsetHeight + parseFloat(getComputedStyle(e).marginBottom), 0) - parseFloat(est.paddingTop) * 2 - 4 : alto;
+  const tope = Math.max(4, ...puntos.map(p => Math.max(si('nec') ? p[2] : 0, si('def') ? p[3] : 0, si('hay') ? p[4] ?? 0 : 0))) * 1.15, paso = [1, 2, 5, 10, 20, 25, 50, 100].find(n => tope / n <= 4) ?? 200;
+  const x0 = f * 2, y0 = H - f * 1.8, X = m => x0 + m * (W - x0 - 4) / total, Y = v => y0 - v * (y0 - f * 1.2) / tope;
+  let g = ''; for (let v = 0; v <= tope; v += paso) g += `<line x1="${x0}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--borde)"/><text x="${x0 - 6}" y="${Y(v) + f * 0.35}" text-anchor="end">${v}</text>`;
+  for (const m of marcas) g += `<text x="${X(m)}" y="${H - 2}" text-anchor="${m < total * 0.05 ? 'start' : m > total * 0.95 ? 'end' : 'middle'}">${m === 1440 ? '24:00' : reloj24(m0 + m)}</text>`;
+  const linea = n => { let d = '', fin = null, antes = null; for (const p of puntos) { if (p[n] === null) { fin = null; continue; } if (p[0] !== fin) d += `M${X(p[0]).toFixed(1)} ${Y(p[n]).toFixed(1)}`; else if (p[n] !== antes) d += `V${Y(p[n]).toFixed(1)}`; d += `H${X(p[1]).toFixed(1)}`; fin = p[1]; antes = p[n]; } return d; };
+  if (si('nec')) {
+    const falta = p => si('hay') && p[4] !== null && p[2] > p[4], zona = q => puntos.filter(p => p[2] && q(p)).map(p => `M${X(p[0]).toFixed(1)} ${y0}V${Y(p[2]).toFixed(1)}H${(X(p[1]) + 0.3).toFixed(1)}V${y0}Z`).join('');
+    g += `<path d="${zona(p => !falta(p))}" opacity=".3" style="fill:var(--uso)"/><path d="${zona(falta)}" opacity=".8" style="fill:var(--r)"/><path d="${linea(2)}" fill="none" stroke-width="2" style="stroke:var(--uso)"/>`;
+  }
+  if (si('def')) g += `<path d="${linea(3)}" fill="none" stroke-width="2" stroke-dasharray="5 4" style="stroke:var(--suave)"/>`;
+  if (si('hay')) g += `<path d="${linea(4)}" fill="none" stroke-width="2.5" style="stroke:var(--texto)"/>`;
+  const pico = puntos.reduce((m, p) => (p[2] > (m?.[2] ?? 0) ? p : m), null);
+  if (pico && si('nec')) { const x = X((pico[0] + pico[1]) / 2); g += `<circle cx="${x}" cy="${Y(pico[2])}" r="${f * 0.3}" stroke-width="2" style="fill:var(--texto);stroke:var(--caja)"/><text x="${Math.min(Math.max(x, x0 + f), W - f)}" y="${Y(pico[2]) - f * 0.5}" text-anchor="middle" font-weight="700" stroke-width="4" paint-order="stroke" style="fill:var(--texto);stroke:var(--caja)">${pico[2]}</text>`; }
+  g += `<line class="guia" y1="${f}" y2="${y0}" style="stroke:var(--texto)" visibility="hidden"/>`;
+  caja.insertAdjacentHTML('beforeend', `<svg class="gr" viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${nota.replace(/<[^>]+>/g, '')}" font-size="${f}" style="fill:var(--suave)">${g}</svg><div class="dato" hidden></div>`);
+  // Al pasar el cursor o tocar: la hora y las cifras de ese momento. Cerca de un pico, toma el pico.
+  const svg = caja.querySelector('.gr'), dato = caja.querySelector('.dato'), guia = svg.querySelector('.guia');
+  const quitar = () => { dato.hidden = true; guia.setAttribute('visibility', 'hidden'); };
+  const mostrar = e => {
+    tecla = Date.now(); const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width;
+    const cerca = puntos.filter(p => X(p[1]) >= x - 5 && X(p[0]) <= x + 5); if (!cerca.length) return quitar();
+    const aqui = cerca.find(p => X(p[0]) <= x && x < X(p[1])), alto = cerca.reduce((m, p) => (p[2] > m[2] ? p : m)), p = aqui && aqui[2] === alto[2] ? aqui : alto, gx = X(p === aqui ? p[0] : (p[0] + p[1]) / 2);
+    guia.setAttribute('x1', gx); guia.setAttribute('x2', gx); guia.setAttribute('visibility', 'visible');
+    dato.innerHTML = `<b>${reloj24(m0 + p[0])}</b><span>Se necesitan <b>${p[2]}</b></span>${p[4] === null ? '<span>Sin dato de conductores</span>' : `<span>Hay <b>${p[4]}</b></span><span class="${p[2] > p[4] ? 'mal' : 'bien'}">${saldo(p[2], p[4])}</span>`}${p[3] > p[2] ? `<span>Por definir <b>+${p[3] - p[2]}</b></span>` : ''}`;
+    dato.hidden = false; const izq = svg.offsetLeft || margen, px = gx * r.width / W;
+    dato.style.top = r.top - caja.getBoundingClientRect().top + 'px';
+    dato.style.left = margen + (px > r.width / 2 ? px - dato.offsetWidth - 10 : px + 10) + 'px';
+  };
+  svg.addEventListener('pointermove', mostrar); svg.addEventListener('pointerdown', mostrar); svg.addEventListener('pointerleave', quitar);
+}
 function curva(tv) {
-  const cv = id('cv'); cv.innerHTML = '<h2>Próximas 4 horas' + (S.curva.some((_, i) => hay(i) !== null) ? '<small style="color:var(--r-letra)">- - Hay</small>' : '') + '</h2>'; if (!cv.offsetParent) return;
-  const est = getComputedStyle(cv), W = cv.clientWidth - parseFloat(est.paddingLeft) * 2, H = tv ? cv.clientHeight - cv.firstChild.offsetHeight - parseFloat(est.paddingTop) * 2 - 12 : 190, f = tv ? innerHeight * 0.017 : 12;
-  const n = S.curva.length, x0 = f * 2, y0 = H - f * 1.8, tope = Math.max(4, S.pico_posible, ...S.curva.map((_, i) => hay(i) ?? 0)) * 1.12, X = i => x0 + i * (W - x0 - 4) / n, Y = v => y0 - v * (y0 - f) / tope;
-  const linea = k => { let d = `M${X(0)} ${Y(S.curva[0][k])}`; for (let i = 1; i <= n; i++) { d += 'H' + X(i).toFixed(1); if (i < n) d += 'V' + Y(S.curva[i][k]).toFixed(1); } return d; };
-  const cada = Math.ceil(tope / 5), t0 = Date.parse(D.ahora + 'Z') / 6e4; let g = '';
-  for (let v = 0; v <= tope; v += cada) g += `<line x1="${x0}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--borde)"/><text x="${x0 - 6}" y="${Y(v) + f * 0.35}" text-anchor="end">${v}</text>`;
-  for (let i = 0; i < n; i++) if ((t0 + i) % 60 === 0) g += `<text x="${X(i)}" y="${H - 2}" text-anchor="${i < 12 ? 'start' : i > n - 12 ? 'end' : 'middle'}">${new Date((t0 + i) * 6e4).toISOString().slice(11, 16)}</text>`;
-  if (S.pico_posible > S.pico) g += `<path d="${linea(1)}" fill="none" stroke-width="2" stroke-dasharray="5 4" style="stroke:var(--suave)"/>`;
-  g += `<path d="${linea(0)}V${y0}H${x0}Z" opacity=".25" style="fill:var(--uso)"/><path d="${linea(0)}" fill="none" stroke-width="2.5" style="stroke:var(--uso)"/>`;
-  let d = '', antes = null;
-  for (let i = 0; i < n; i++) { const v = hay(i); if (v !== null) d += (antes === null ? `M${X(i).toFixed(1)} ${Y(v).toFixed(1)}` : v === antes ? '' : 'V' + Y(v).toFixed(1)) + 'H' + X(i + 1).toFixed(1); antes = v; }
-  if (d) g += `<path d="${d}" fill="none" stroke-width="2" stroke-dasharray="7 5" style="stroke:var(--r)"/>`;
-  cv.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Pico de ${plural(S.pico, 'bus', 'buses')} a la vez" font-size="${f}" style="fill:var(--suave)">${g}</svg>`);
+  const puntos = S.curva.map((c, i) => [i, i + 1, c[0], c[1], hay(i)]), pico = puntos.reduce((m, p) => (p[2] > (m?.[2] ?? 0) ? p : m), null), marcas = puntos.map(p => p[0]).filter(i => (INICIO + i) % 60 === 0);
+  const falta = Math.max(0, ...puntos.map(p => (p[4] === null ? 0 : p[2] - p[4])));
+  grafica('cv', { titulo: 'Lo que viene: próximas 4 horas', nota: pico ? `Pico: ${plural(pico[2], 'bus', 'buses')} a las ${reloj24(INICIO + pico[0])}.${falta ? ` <b class="mal">${enRojo("cv") ? "En rojo, faltan" : "Faltan"} hasta ${falta}.</b>` : pico[4] === null ? '' : ` Hay ${pico[4]}.`}` : 'Sin buses confirmados.', puntos, m0: INICIO, total: puntos.length, marcas, alto: 190, otra: curva }, tv);
 }
 // El día completo, de 00:00 a 24:00, con lo que se anotó en cada corrida. Donde no hubo corridas queda el espacio.
 const HOY = D.ahora.slice(0, 10), DIAS = [...new Set([...(D.dias ?? []), HOY])].sort(), POR_DIA = { [HOY]: (D.historia ?? []).filter(a => a[0].startsWith(HOY)) };
@@ -150,22 +191,13 @@ async function irA(d) {
   historia(matchMedia('(min-width:900px) and (orientation:landscape)').matches);
 }
 function historia(tv) {
-  const hi = id('hi'), A = POR_DIA[verDia], k = DIAS.indexOf(verDia), m0 = enMin(verDia + 'T00:00');
+  const A = POR_DIA[verDia], k = DIAS.indexOf(verDia), m0 = enMin(verDia + 'T00:00');
   const pico = (A ?? []).reduce((m, a) => (a[1] > (m?.[1] ?? 0) ? a : m), null), falta = Math.max(0, ...(A ?? []).filter(a => a[3] !== null).map(a => a[1] - a[3]));
-  hi.innerHTML = `<h2>${verDia === HOY ? 'Hoy' : 'Día'} ${dia(verDia)}<button type="button" aria-label="Día anterior"${k ? '' : ' disabled'}>‹</button><button type="button" aria-label="Día siguiente"${k < DIAS.length - 1 ? '' : ' disabled'}>›</button></h2><p>${!A ? 'No se pudo abrir este día.' : !A.length ? 'Todavía no hay datos.' : (pico ? `Pico: ${plural(pico[1], 'bus', 'buses')} a las ${h(pico[0])}. ` : 'Sin buses confirmados. ') + (falta ? `Faltaron hasta ${falta}.` : '')}</p>`;
-  hi.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => irA(DIAS[k + (i ? 1 : -1)])));
-  if (!hi.offsetParent || !A?.length) return;
-  const est = getComputedStyle(hi), W = hi.clientWidth - parseFloat(est.paddingLeft) * 2, f = tv ? innerHeight * 0.017 : 12, H = tv ? hi.clientHeight - hi.children[0].offsetHeight - hi.children[1].offsetHeight - parseFloat(est.paddingTop) * 2 - 10 : 170;
-  const x0 = f * 2, y0 = H - f * 1.8, tope = Math.max(4, ...A.map(a => Math.max(a[1], a[2], a[3] ?? 0))) * 1.12, X = m => x0 + m * (W - x0 - 4) / 1440, Y = v => y0 - v * (y0 - f) / tope, cada = Math.ceil(tope / 4);
-  let g = ''; for (let v = 0; v <= tope; v += cada) g += `<line x1="${x0}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--borde)"/><text x="${x0 - 6}" y="${Y(v) + f * 0.35}" text-anchor="end">${v}</text>`;
-  for (let q = 0; q <= 24; q += 6) g += `<text x="${X(q * 60)}" y="${H - 2}" text-anchor="${q ? (q === 24 ? 'end' : 'middle') : 'start'}">${String(q).padStart(2, '0')}:00</text>`;
+  const nota = !A ? 'No se pudo abrir este día.' : !A.length ? 'Todavía no hay datos.' : (pico ? `Pico: ${plural(pico[1], 'bus', 'buses')} a las ${h(pico[0])}. ` : 'Sin buses confirmados. ') + (falta ? `<b class="mal">${enRojo("hi") ? "En rojo, faltaron" : "Faltaron"} hasta ${falta}.</b>` : '');
   // Cada anotación vale hasta la siguiente; si pasan más de 20 minutos sin corrida, solo 5.
-  const tramos = A.map((a, i) => { const m = enMin(a[0]) - m0, s = A[i + 1] ? enMin(A[i + 1][0]) - m0 : m + 5; return [m, Math.min(1440, s - m > 20 ? m + 5 : s), a]; });
-  const linea = n => { let d = '', fin = null; for (const [x, y, a] of tramos) { if (a[n] === null) { fin = null; continue; } d += `${x === fin ? 'V' + Y(a[n]).toFixed(1) : 'M' + X(x).toFixed(1) + ' ' + Y(a[n]).toFixed(1)}H${X(y).toFixed(1)}`; fin = y; } return d; };
-  g += tramos.map(([x, y, a]) => (a[1] ? `<rect x="${X(x).toFixed(1)}" width="${(X(y) - X(x) + 0.3).toFixed(1)}" y="${Y(a[1]).toFixed(1)}" height="${(y0 - Y(a[1])).toFixed(1)}" opacity="${a[3] !== null && a[1] > a[3] ? 0.75 : 0.3}" style="fill:var(--${a[3] !== null && a[1] > a[3] ? 'r' : 'uso'})"/>` : '')).join('');
-  if (A.some(a => a[2] > a[1])) g += `<path d="${linea(2)}" fill="none" stroke-width="1.5" stroke-dasharray="4 4" style="stroke:var(--suave)"/>`;
-  g += `<path d="${linea(1)}" fill="none" stroke-width="2.5" style="stroke:var(--uso)"/><path d="${linea(3)}" fill="none" stroke-width="2" stroke-dasharray="7 5" style="stroke:var(--r)"/>`;
-  hi.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Buses ocupados y disponibles del ${dia(verDia)}" font-size="${f}" style="fill:var(--suave)">${g}</svg>`);
+  const puntos = (A ?? []).map((a, i) => { const m = enMin(a[0]) - m0, s = A[i + 1] ? enMin(A[i + 1][0]) - m0 : m + 5; return [m, Math.min(1440, s - m > 20 ? m + 5 : s), a[1], a[2], a[3]]; });
+  grafica('hi', { titulo: `Lo que pasó: ${verDia === HOY ? 'hoy' : 'día'} ${dia(verDia)}<button type="button" class="dia" aria-label="Día anterior"${k ? '' : ' disabled'}>‹</button><button type="button" class="dia" aria-label="Día siguiente"${k < DIAS.length - 1 ? '' : ' disabled'}>›</button>`, nota, puntos, m0, total: 1440, marcas: [0, 360, 720, 1080, 1440], alto: 170, otra: historia }, tv);
+  id('hi').querySelectorAll('.dia').forEach((b, i) => b.addEventListener('click', () => irA(DIAS[k + (i ? 1 : -1)])));
 }
 function pintar() {
   const tv = matchMedia('(min-width:900px) and (orientation:landscape)').matches;
