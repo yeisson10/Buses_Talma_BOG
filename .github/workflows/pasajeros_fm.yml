@@ -39,6 +39,37 @@ jobs:
           OPAIN_SALIDAS: https://api.eldorado.aero/api/v2/flights/departures
           REINTENTAR: ${{ inputs.reintentar }}
         run: node lista_3_horas/traer_vuelos.js && node lista_3_horas/traer_salas.js && node lista_3_horas/traer_conductores.js && node lista_3_horas/preparar.js
+      - name: Traer el histórico guardado      # si falla, la página se publica igual
+        id: historico
+        if: ${{ !cancelled() && steps.vuelos.outcome == 'success' }}
+        continue-on-error: true
+        uses: actions/checkout@v5
+        with:
+          ref: historico
+          path: historico
+      # La lectura de FM tarda de 2 a 4 minutos. Antes se publica lo nuevo del CIO, para que nadie la espere.
+      - name: Armar la página previa
+        id: previa
+        if: ${{ steps.vuelos.outputs.leer == 'si' }}
+        continue-on-error: true
+        env:
+          PREVIA: si
+        run: node lista_3_horas/armar.js && mkdir -p _previa/historico && cp lista_3_horas/LISTA_3_HORAS.html _previa/index.html && { cp historico/*.csv _previa/historico/ || true; }
+      - name: Preparar la página previa
+        id: previa_lista
+        if: ${{ steps.vuelos.outputs.leer == 'si' && steps.previa.outcome == 'success' }}
+        continue-on-error: true
+        uses: actions/upload-pages-artifact@v5
+        with:
+          name: pagina-previa
+          path: _previa
+      - name: Publicar la página previa
+        if: ${{ steps.vuelos.outputs.leer == 'si' && steps.previa_lista.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: pagina-previa
       - name: Leer pasajeros en FM            # cada 15 minutos
         id: lectura
         if: ${{ steps.vuelos.outputs.leer == 'si' }}
@@ -50,14 +81,6 @@ jobs:
           FM_ORGANIZACION: AV
           REINTENTAR: ${{ inputs.reintentar }}
         run: node lista_3_horas/leer_todos.js
-      - name: Traer el histórico guardado      # si falla, la página se publica igual
-        id: historico
-        if: ${{ !cancelled() && steps.vuelos.outcome == 'success' }}
-        continue-on-error: true
-        uses: actions/checkout@v5
-        with:
-          ref: historico
-          path: historico
       - name: Armar la lista
         id: lista
         if: ${{ !cancelled() && steps.vuelos.outcome == 'success' }}

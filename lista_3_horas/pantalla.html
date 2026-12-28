@@ -67,6 +67,9 @@ header #resp{flex:1;min-width:0;background:none;border-radius:0;padding:0 0 0 1.
 .cifra.r span,.cifra.r b{color:var(--r-letra)}.cifra.v span,.cifra.v b{color:var(--v-letra)}
 @media(max-width:899px),(orientation:portrait){#resp{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;align-items:start}.disp{grid-column:1/-1;border-top:1px solid var(--borde);padding-top:10px;justify-content:space-between}.disp br,.cifra i{display:none}.cifra small .ic{margin-left:0}#que .ic{margin-left:6px}}
 @media(min-width:900px) and (orientation:landscape){#resp{justify-content:space-between}.cifra{grid-template-columns:auto auto;align-items:center;column-gap:.7vw;white-space:nowrap}.cifra span{font-size:2.3vh;align-self:end}.cifra b{grid-area:1/1/3/2;font-size:7.4vh;line-height:1}.cifra small{font-size:1.75vh;align-self:start}.cifra.estado{margin:0}.cifra.estado span{align-self:center;font-size:3.8vh}.cifra.estado b{grid-area:auto;font-size:5.4vh}.cifra.estado small{grid-column:1/-1;font-weight:400;text-align:center}}
+/* Una gráfica a pantalla completa */
+.amp{flex:none;font:inherit;line-height:1;color:var(--suave);background:none;border:1px solid transparent;border-radius:6px;padding:4px;cursor:pointer}.amp:hover{border-color:var(--borde);color:var(--marca)}.amp .ic{display:block;margin:0;font-size:1.1em}#cv .amp{margin-left:auto}
+#lado>.grande.grande{position:fixed;inset:0;z-index:5;border-radius:0;padding:clamp(12px,2.4vmin,40px)}.grande.grande h2{font-size:clamp(17px,3.4vmin,44px)}.grande.grande p,.grande.grande .lineas button,.grande.grande .dato{font-size:clamp(13px,2.3vmin,30px)}
 /* Gráficas: botones para poner y quitar líneas, y el dato al pasar el cursor */
 #lado>.caja{position:relative}.lineas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.lineas button{font:inherit;font-size:13px;line-height:1.2;display:flex;align-items:center;gap:6px;padding:4px 9px;border-radius:6px;border:1px solid var(--borde);background:none;color:var(--suave);cursor:pointer}
 .lineas button[aria-pressed=true]{background:var(--celda);border-color:var(--suave);color:var(--texto);font-weight:600}.lineas i{width:16px;height:0;border-top:3px solid var(--texto)}.lineas .l-nec{height:10px;border:0;border-radius:2px;background:var(--uso)}.lineas .l-def{border-top:2px dashed var(--suave)}.lineas button[aria-pressed=false] i{opacity:.4}
@@ -78,7 +81,7 @@ header #resp{flex:1;min-width:0;background:none;border-radius:0;padding:0 0 0 1.
 <section id="remotas"></section><section id="definir"></section><footer id="pie"></footer></main>
 <script>
 const D = /*DATOS*/null;
-const S = D.sim, id = x => document.getElementById(x), h = t => t.slice(11, 16), dia = t => t.slice(8, 10) + '/' + t.slice(5, 7);
+let S = D.sim; const id = x => document.getElementById(x), h = t => t.slice(11, 16), dia = t => t.slice(8, 10) + '/' + t.slice(5, 7);
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 const CIUDAD = Object.fromEntries(`ADZ San Andrés|APO Carepa|AUC Arauca|AXM Armenia|BAQ Barranquilla|BGA Bucaramanga|CLO Cali|CTG Cartagena|CUC Cúcuta|CZU Corozal|EJA Barrancabermeja|EYP Yopal|FLA Florencia|IBE Ibagué|IPI Ipiales|LET Leticia|MDE Medellín|MTR Montería|MZL Manizales|NVA Neiva|PEI Pereira|PPN Popayán|PSO Pasto|PUU Puerto Asís|RCH Riohacha|SMR Santa Marta|TCO Tumaco|UIB Quibdó|VUP Valledupar|VVC Villavicencio|AEP Buenos Aires|EZE Buenos Aires|ASU Asunción|AUA Aruba|BCN Barcelona|BOS Boston|CCS Caracas|CDG París|CUN Cancún|CUR Curazao|CUZ Cusco|DFW Dallas|EWR Newark|FLL Fort Lauderdale|GIG Río de Janeiro|GRU São Paulo|GUA Guatemala|GYE Guayaquil|HAV La Habana|IAD Washington|JFK Nueva York|LAX Los Ángeles|LHR Londres|LIM Lima|LPB La Paz|MAD Madrid|MCO Orlando|MEX México|MIA Miami|MVD Montevideo|ORD Chicago|PTY Panamá|PUJ Punta Cana|SAL San Salvador|SCL Santiago|SDQ Santo Domingo|SJO San José|SJU San Juan|TPA Tampa|UIO Quito|VVI Santa Cruz|YUL Montreal|YYZ Toronto`.split('|').map(x => [x.slice(0, 3), x.slice(4)]));
 // Íconos de línea (Lucide, licencia ISC). Acompañan al texto; no lo reemplazan.
@@ -93,6 +96,8 @@ const TRAZO = {
   duda: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
   'automático': '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
   claro: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  ampliar: '<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  reducir: '<path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/>',
   oscuro: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>' };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${TRAZO[n]}</svg>`, DE_COLOR = { v: 'bien', a: 'justo', r: 'alerta' };
 const ciudad = c => esc(CIUDAD[c] ?? c), regreso = v => v.sentido === 'llegada' && v.ciudad === 'BOG';
@@ -100,7 +105,7 @@ const guardar = (k, v) => { try { v === null ? localStorage.removeItem(k) : loca
 const guardado = () => { try { return localStorage.getItem('buses_operativos') || ''; } catch { return ''; } };
 let operativos = /^0*[1-9]\d{0,2}$/.test(guardado()) ? Number(guardado()) : null;
 // Disponibles en cada minuto: conductores programados y, si se escribió el número de buses operativos, el menor de los dos.
-const COND = S.conductores, enMin = t => Date.parse(t + 'Z') / 6e4, INICIO = enMin(D.ahora);
+const enMin = t => Date.parse(t + 'Z') / 6e4; let COND = S.conductores, INICIO = enMin(D.ahora);
 const hay = i => !COND ? operativos : COND[i] === null ? null : Math.min(COND[i], operativos ?? Infinity);
 /** De un rato: los disponibles más bajos y cuántos faltan en el peor minuto. Sin dato en algún minuto, null. */
 function rato(desde, hasta) {
@@ -114,7 +119,8 @@ function rato(desde, hasta) {
 const color = c => rato(enMin(c.hora), enMin(c.hora) + 10).c;
 const filas = clase => D.filas.filter(f => f.clase === clase && !(f.cerca && f.hora <= D.ahora));
 
-id('sub').textContent = `Actualizado ${h(D.ahora)} del ${dia(D.ahora)}. CIO ${h(D.cio_leido)}, FM ${D.fm_leido ? h(D.fm_leido) : 'sin leer'}${D.opain_leido ? `, OPAIN ${h(D.opain_leido)}` : ''}.`;
+const subtitulo = () => { id('sub').textContent = `Actualizado ${h(D.ahora)} del ${dia(D.ahora)}. CIO ${h(D.cio_leido)}, FM ${D.fm_leido ? h(D.fm_leido) : 'sin leer'}${D.opain_leido ? `, OPAIN ${h(D.opain_leido)}` : ''}.`; };
+subtitulo();
 id('resp').innerHTML = '<div class="cifra"><span>Se necesitan</span><b id="num"></b><small id="que"></small></div><div class="cifra"><span>Hay</span><b id="hay"></b><small id="con"></small></div><div class="cifra estado" id="estado" aria-live="polite"></div><div class="disp"><label for="nd">Buses <br>operativos</label><input id="nd" type="number" min="0" max="200" inputmode="numeric" placeholder="–"></div>';
 
 // En televisor, con más de 14 vuelos, la tabla detalla la próxima hora y media; si aun así la letra queda pequeña, la próxima hora.
@@ -133,17 +139,28 @@ const VISTAS = Object.fromEntries(['cv', 'hi'].map(k => { let v = null; try { v 
 const enRojo = k => VISTAS[k].has("nec") && VISTAS[k].has("hay");
 const reloj24 = m => new Date(m * 6e4).toISOString().slice(11, 16);
 const saldo = (nec, hay) => (nec > hay ? `${nec - hay === 1 ? 'Falta' : 'Faltan'} ${nec - hay}` : `${hay - nec === 1 ? 'Sobra' : 'Sobran'} ${hay - nec}`);
+// Una gráfica a pantalla completa, con su título y sus botones. Si el equipo no lo permite (iPhone), llena la ventana.
+let grande = null;
+function ampliar(k) {
+  grande = k; for (const x of ['cv', 'hi']) id(x).classList.toggle('grande', x === k);
+  if (k && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+  if (!k && document.fullscreenElement) document.exitFullscreen();
+  pintar();
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && grande) ampliar(null); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && grande) ampliar(null); });
 /** puntos: [minuto inicial, minuto final, se necesitan, si todos usan bus, hay], en minutos desde m0. */
 function grafica(k, { titulo, nota, puntos, m0, total, marcas, alto, otra }, tv) {
-  const caja = id(k), ver = VISTAS[k], si = x => ver.has(x);
-  caja.innerHTML = `<h2>${titulo}</h2><p>${nota}</p><div class="lineas" role="group" aria-label="Qué ver en la gráfica">${LINEAS.map(([x, t]) => `<button type="button" data-l="${x}" aria-pressed="${si(x)}"><i class="l-${x}"></i>${t}</button>`).join('')}</div>`;
+  const caja = id(k), ver = VISTAS[k], si = x => ver.has(x), lleno = grande === k;
+  caja.innerHTML = `<h2>${titulo}<button type="button" class="amp" title="${lleno ? 'Salir de pantalla completa' : 'Pantalla completa'}" aria-label="${lleno ? 'Salir de pantalla completa' : 'Ver la gráfica en pantalla completa'}">${ic(lleno ? 'reducir' : 'ampliar')}</button></h2><p>${nota}</p><div class="lineas" role="group" aria-label="Qué ver en la gráfica">${LINEAS.map(([x, t]) => `<button type="button" data-l="${x}" aria-pressed="${si(x)}"><i class="l-${x}"></i>${t}</button>`).join('')}</div>`;
   caja.querySelectorAll('.lineas button').forEach(b => b.addEventListener('click', () => {
     const x = b.dataset.l; if (si(x) && ver.size === 1) return;   // siempre queda al menos una línea
     si(x) ? ver.delete(x) : ver.add(x); guardar('lineas_' + k, [...ver].join(',')); otra(tv); id(k).querySelector(`[data-l=${x}]`).focus();
   }));
-  if (!caja.offsetParent || !puntos.length) return;
-  const est = getComputedStyle(caja), margen = parseFloat(est.paddingLeft), W = caja.clientWidth - margen * 2, f = tv ? innerHeight * 0.017 : 12;
-  const H = tv ? caja.clientHeight - [...caja.children].reduce((s, e) => s + e.offsetHeight + parseFloat(getComputedStyle(e).marginBottom), 0) - parseFloat(est.paddingTop) * 2 - 4 : alto;
+  caja.querySelector('.amp').addEventListener('click', () => { ampliar(lleno ? null : k); id(k).querySelector('.amp').focus(); });
+  if (!caja.getClientRects().length || !puntos.length) return;
+  const est = getComputedStyle(caja), margen = parseFloat(est.paddingLeft), W = caja.clientWidth - margen * 2, f = lleno ? Math.max(12, Math.min(innerHeight * 0.026, innerWidth * 0.03)) : tv ? innerHeight * 0.017 : 12;
+  const H = tv || lleno ? caja.clientHeight - [...caja.children].reduce((s, e) => s + e.offsetHeight + parseFloat(getComputedStyle(e).marginBottom), 0) - parseFloat(est.paddingTop) * 2 - 4 : alto;
   const tope = Math.max(4, ...puntos.map(p => Math.max(si('nec') ? p[2] : 0, si('def') ? p[3] : 0, si('hay') ? p[4] ?? 0 : 0))) * 1.15, paso = [1, 2, 5, 10, 20, 25, 50, 100].find(n => tope / n <= 4) ?? 200;
   const x0 = f * 2, y0 = H - f * 1.8, X = m => x0 + m * (W - x0 - 4) / total, Y = v => y0 - v * (y0 - f * 1.2) / tope;
   let g = ''; for (let v = 0; v <= tope; v += paso) g += `<line x1="${x0}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--borde)"/><text x="${x0 - 6}" y="${Y(v) + f * 0.35}" text-anchor="end">${v}</text>`;
@@ -180,8 +197,9 @@ function curva(tv) {
   grafica('cv', { titulo: 'Lo que viene: próximas 4 horas', nota: pico ? `Pico: ${plural(pico[2], 'bus', 'buses')} a las ${reloj24(INICIO + pico[0])}.${falta ? ` <b class="mal">${enRojo("cv") ? "En rojo, faltan" : "Faltan"} hasta ${falta}.</b>` : pico[4] === null ? '' : ` Hay ${pico[4]}.`}` : 'Sin buses confirmados.', puntos, m0: INICIO, total: puntos.length, marcas, alto: 190, otra: curva }, tv);
 }
 // El día completo, de 00:00 a 24:00, con lo que se anotó en cada corrida. Donde no hubo corridas queda el espacio.
-const HOY = D.ahora.slice(0, 10), DIAS = [...new Set([...(D.dias ?? []), HOY])].sort(), POR_DIA = { [HOY]: (D.historia ?? []).filter(a => a[0].startsWith(HOY)) };
-let verDia = HOY;
+let HOY, DIAS, POR_DIA;
+const calendario = () => { HOY = D.ahora.slice(0, 10); DIAS = [...new Set([...(D.dias ?? []), HOY])].sort(); POR_DIA = { [HOY]: (D.historia ?? []).filter(a => a[0].startsWith(HOY)) }; };
+calendario(); let verDia = HOY;
 async function irA(d) {
   verDia = d;
   if (!POR_DIA[d]) try {
@@ -249,12 +267,16 @@ function pintar() {
   curva(tv); historia(tv);
 }
 const lista = (vs, definir) => `<div class="caja" style="overflow-x:auto"><table class="lista"><thead><tr><th>Hora</th><th>Vuelo</th><th>Ruta</th><th>Pos.</th><th class="n">Pax</th><th class="n">${definir ? 'Si usa bus' : 'Buses'}</th></tr></thead><tbody>${vs.map(f => `<tr><td>${h(f.hora)}</td><td>${esc(f.vuelo)}</td><td>${regreso(f) ? 'Regreso a posición' : `${f.sentido === 'salida' ? 'Sale a' : 'Llega de'} ${ciudad(f.ciudad)}`}</td><td><b>${esc(f.posicion) || '–'}</b>${f.sentido === 'salida' && f.sala ? `<small>Sala ${esc(f.sala)}</small>` : ''}</td><td class="n${f.viejo ? ' vj' : ''}">${f.pasajeros ?? 'Falta'}</td><td class="n"><b>${f.buses ?? '–'}</b></td></tr>`).join('')}</tbody></table></div>`;
+let SIN_PROG, VIEJOS;
+function listas() {
 const R = filas('remota'), P = filas('por_definir'), C = filas('contacto'), N = filas('nacional_79_80');
 id('remotas').innerHTML = `<h2>En posición remota<small>${plural(R.length, 'vuelo', 'vuelos')}</small></h2>` + (R.length ? lista(R) : '<div class="caja">Ninguno en las próximas 4 horas.</div>');
-id('definir').innerHTML = P.length ? `<h2>${P.some(regreso) ? 'Sin posición o regreso' : 'Sin posición todavía'}<small>${plural(P.length, 'vuelo', 'vuelos')}</small></h2>` + lista(P, true) : '';
+id('definir').innerHTML = P.length ? `<h2>${P.some(v => v.posicion) ? 'Por definir si usan bus' : 'Sin posición todavía'}<small>${plural(P.length, 'vuelo', 'vuelos')}</small></h2>` + lista(P, true) : '';
 id('pie').innerHTML = `${COND ? '<p>Conductores en turno: los de GRUPO_BUSES en la programación de tracking, sin DCOL ni DB38. No incluye los de Dolphin ni GH, y todavía no descuenta ausencias ni menú, ni suma horas extra.</p>' : ''}<p>Un bus por cada 50 pasajeros reservados; si la llegada ya despegó, aceptados.</p><p>Llegadas: el bus se cuenta desde 5 minutos antes hasta 25 después. Salidas: desde 50 minutos antes, 25 minutos por bus, y cada uno sale 5 minutos después del anterior.</p>${P.some(regreso) ? '<p>Regreso: el avión volvió a la posición. Se muestran los pasajeros del vuelo original y no se suman, porque el CIO no dice si bajan.</p>' : ''}<p>No usan bus: ${plural(C.length, 'vuelo', 'vuelos')} en contacto${N.length ? ` y ${plural(N.length, 'nacional', 'nacionales')} en la 79 o la 80` : ''}.</p>`;
-const SIN_PROG = COND?.indexOf(null) ?? -1;   // primer minuto sin programación de conductores
-const VIEJOS = D.filas.filter(f => f.viejo);
+SIN_PROG = COND?.indexOf(null) ?? -1;   // primer minuto sin programación de conductores
+VIEJOS = D.filas.filter(f => f.viejo);
+}
+listas();
 function vigencia() {
   const min = Math.round((Date.now() - Date.parse(D.ahora + ':00-05:00')) / 6e4);
   const av = (min > 40 ? `<div class="alerta">No está al día: estos datos son de las ${h(D.ahora)} del ${dia(D.ahora)}.</div>` : '')
@@ -274,5 +296,19 @@ oscuro.addEventListener('change', ponerTema);
 const reloj = () => [['de', 0], ['a', S.curva.length]].forEach(([k, m]) => { id(k).textContent = new Date(Date.now() + m * 6e4).toLocaleTimeString('es-CO', { timeZone: 'America/Bogota', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); });
 reloj(); setInterval(reloj, 1000);
 rotulo(); pintar(); vigencia(); setInterval(vigencia, 60000); addEventListener('resize', pintar);
-if (location.protocol === 'https:') setInterval(() => { if (navigator.onLine && Date.now() - tecla > 60000) location.reload(); }, 120000);   // trae los datos nuevos sola
+// Trae los datos nuevos cada minuto sin recargar: no parpadea ni se sale de la pantalla completa. Solo recarga si cambió la página misma.
+const DATOS = /^const D = (\{.*\});$/m, molde = t => t.replace(DATOS, '');
+let paginaVista = null;
+async function traer() {
+  try {
+    const r = await fetch(location.pathname, { cache: 'no-cache', signal: AbortSignal.timeout(20000) }), t = r.ok ? await r.text() : '', m = t.match(DATOS); if (!m) return;
+    if (paginaVista !== null && paginaVista !== molde(t)) return location.reload();
+    paginaVista = molde(t); const n = JSON.parse(m[1]); if (n.ahora < D.ahora || JSON.stringify(n) === JSON.stringify(D)) return;
+    const hoy = HOY, elegido = verDia, otro = POR_DIA[elegido];
+    for (const k of Object.keys(D)) delete D[k]; Object.assign(D, n);
+    S = D.sim; COND = S.conductores; INICIO = enMin(D.ahora); calendario(); verDia = elegido === hoy ? HOY : elegido; if (verDia !== HOY && otro) POR_DIA[verDia] = otro;
+    subtitulo(); listas(); vigencia(); pintar();
+  } catch {}
+}
+if (location.protocol === 'https:') setInterval(() => { if (navigator.onLine && Date.now() - tecla > 15000) traer(); }, 60000);
 </script></body></html>
